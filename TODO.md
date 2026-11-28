@@ -4,7 +4,7 @@ Open work on the site. Each item says where it lives and what you need to know
 to start, so none of it needs rediscovering. Not published — see `NOPUBLISH` in
 `tools/build-site.py`.
 
-Last brought up to date on **27 November 2026**, after the site review and the
+Last brought up to date on **28 November 2026**, after the site review and the
 timeline work that followed it. Items are renumbered every time something is
 removed, so a stale "item N" reference anywhere is a bug.
 
@@ -16,6 +16,15 @@ clips, canonical links, Person JSON-LD, a trimmed sitemap, a 404 page, skip
 links, and the CV opening directly on phones; testimonials on the home page;
 and the timeline's year markers, entry links (`/timeline/#slug`), maps that
 load on click, sentence-case titles and the Startbook-era entries.
+
+Done on 27–28 November: timeline titles in the past tense with job titles
+capitalised; Percival Estate Community (Jan 2025) and the Tompion Community
+Hall campaign (Nov 2026) entries; running (May 2026, with the pace chart) and
+fitness (Aug 2025) entries; adventure entries dated; the category filter in
+the address (`?cat=`); jump-to-year links; the timeline's own sharing image;
+`robots.txt` asking the Internet Archive not to crawl; and no em dashes in
+page copy (separators are `·`). Three are kept on purpose: the home page's
+meta description, the 404 eyebrow and the `/cv/` frame title.
 
 ---
 
@@ -85,7 +94,7 @@ on the open card.)
   are GA behind a consent banner (Consent Mode, denied by default) or a
   cookieless tool such as Umami.
 - **NEF Pitch Days.** Maxx helped host every one until 2023; the details are in
-  `maxx@centreforentrepreneurs.org`, which he no longer has. A timeline entry
+  `maxx@centreforentrepreneurs.org`, which Maxx no longer has. A timeline entry
   would need someone at CfE to supply dates and photos.
 - **Tech for Good 2024 photos.** The timeline carousel shows the 2025 final;
   no 2024 photos were found in the Startbook Drive or on startbook.co.uk.

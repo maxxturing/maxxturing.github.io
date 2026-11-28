@@ -15,10 +15,12 @@ Two checks block a deploy: `tools/sync-partials.py --check` (pages must match
 
 The timeline (`/timeline/`) is the exception: `timeline/index.html` is
 self-contained, with its own inline `<style>` block and its own inline JS. The
-entries live in a `DATA` array of objects (`d`/`y` date, `cat` array, `st`/`sb`
-collapsed title+summary, `t`/`b` expanded title+HTML), and the categories live
-in a `CATS` map above it. No icon font is loaded anywhere on the site — the
-badges and labels are Unicode glyphs.
+entries live in a `DATA` array of objects (`d`/`y` date, `cat` array, `t` the
+title shown, `sb` the one-line summary, `b` the expanded HTML, and `st` a short
+title used only for the entry's URL slug, so changing it breaks shared links), and the categories live
+in a `CATS` map above it. No icon font is loaded anywhere on the site: the
+timeline's entry icons are Font Awesome Free SVG paths inlined in its `ICONS`
+map (see `TODO.md` item 1), and the remaining arrows are Unicode glyphs.
 
 ## Open work
 

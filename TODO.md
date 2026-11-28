@@ -102,10 +102,6 @@ on the open card.)
   people at the edges, and `tl-kantan` crops the stand's logo. Maxx looked and
   is happy with them.
 - **Not checked:** the timeline by keyboard and screen reader on a phone.
-- **Where the family first lived in England (Feb 1994).** "Moved to England"
-  is a one-line entry; it was not Hoddesdon (that came in Jan 1995, its own
-  entry). Maxx is checking with family; then add a sentence and a `tl-map` pin like
-  the Bavaria and Hoddesdon entries.
 
 ## 4. Beyond work gallery: loose ends
 

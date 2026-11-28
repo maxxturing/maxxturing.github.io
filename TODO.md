@@ -23,8 +23,25 @@ Hall campaign (Nov 2026) entries; running (May 2026, with the pace chart) and
 fitness (Aug 2025) entries; adventure entries dated; the category filter in
 the address (`?cat=`); jump-to-year links; the timeline's own sharing image;
 `robots.txt` asking the Internet Archive not to crawl; and no em dashes in
-page copy (separators are `·`). Three are kept on purpose: the home page's
-meta description, the 404 eyebrow and the `/cv/` frame title.
+page copy (separators are `·`). Four are kept on purpose: the home page's
+meta description, the 404 eyebrow, the `/cv/` frame title and the gallery's
+aria-labels.
+
+Done on 28 November: Speaking became "Teaching & Hosting" (`#teaching`), with
+corrected captions; dead NEF and Udacity links fixed or unlinked; the REN
+Summit refugee entrepreneur showcase (Oct 2022) on the timeline and in the
+hosted-events list; Julia Willemyns's reference, as a full-width quote on the
+home page and on the timeline's CBP leaving entry (Aug 2026); the 1994 entry's
+Aylestone Park chapter, from Maxx's mum; `hero.jpg` renamed
+`sp-nef-mentoring.jpg` (it was never the hero); and 60 more photos re-encoded,
+24.5 MB → 10.3 MB.
+
+**Images.** Re-encode JPEGs with `ffmpeg -map_metadata -1 -q:v 5`, which drops
+EXIF/GPS but keeps the ICC profile — several photos are Adobe RGB or Display
+P3, and stripping the profile washes them out. The hero is the exception: it is
+served as `hero-portrait.webp` (221 KB, made with `cwebp` after converting to
+sRGB with `sips`, since `cwebp` does not carry the profile across) inside a
+`<picture>`, with the untouched 720 KB JPEG as the fallback and in the JSON-LD.
 
 ---
 
@@ -93,15 +110,20 @@ on the open card.)
   footer's "Cookie settings" dialog. If this ever changes, the alternatives
   are GA behind a consent banner (Consent Mode, denied by default) or a
   cookieless tool such as Umami.
-- **NEF Pitch Days.** Maxx helped host every one until 2023; the details are in
-  `maxx@centreforentrepreneurs.org`, which Maxx no longer has. A timeline entry
-  would need someone at CfE to supply dates and photos.
+- **NEF Pitch Days.** Covered in the Oct 2020 entry, not an entry of their
+  own: seven events, June 2020 to 13 October 2023, every final hosted by Maxx
+  from June 2021. Maxx has the run-sheets and decks; ask rather than guess.
 - **Tech for Good 2024 photos.** The timeline carousel shows the 2025 final;
   no 2024 photos were found in the Startbook Drive or on startbook.co.uk.
 - **Timeline crops left alone:** `tl-ef`, `tl-nefcohort` and `tl-oxent` lose
   people at the edges, and `tl-kantan` crops the stand's logo. Maxx looked and
   is happy with them.
-- **Not checked:** the timeline by keyboard and screen reader on a phone.
+- **Keyboard, checked 28 November** in Chrome with real key presses: skip link,
+  nav, filters, years, then one stop per entry; closed entries' links are
+  skipped; Enter opens and closes with focus kept on the header; carousels page
+  by Enter (Previous disabled at the start); an open entry's map loads at once,
+  so Tab passes through Google Maps' own controls and then moves on. **Still
+  not checked:** a screen reader (VoiceOver) on a phone.
 
 ## 4. Beyond work gallery: loose ends
 

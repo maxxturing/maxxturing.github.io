@@ -263,6 +263,21 @@ h1,h2,h3{font-weight:600;letter-spacing:-0.03em;line-height:1.02;margin:0;}
 .rates.case{margin:34px 0 34px;}
 .case .quote{margin-top:22px;background:var(--panel2);}
 .rates-note{margin:22px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:14.5px;line-height:1.6;color:var(--muted);}
+/* a case study's photo sits beside its story; the box is reserved by
+   aspect-ratio, so the image needs no width/height (see CLAUDE.md) */
+.case-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;align-items:center;
+  margin-top:22px;padding-top:22px;border-top:1px solid var(--line);}
+.case-body .rates-note{margin:0;padding:0;border:0;}
+.case-photo{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:12px;border:1px solid var(--line);}
+.case-more{display:inline-block;margin-top:12px;font-family:var(--mono);font-size:12.5px;color:var(--orange);text-decoration:none;}
+.case-more:hover{text-decoration:underline;}
+/* the client's logo, right of the heading (which names the client, so alt="");
+   both are recoloured to --ink. Unlike the photos, nothing reserves their box,
+   so these two do carry width/height. */
+.case-logo{display:block;height:36px;width:auto;margin-left:auto;align-self:center;}
+/* on a phone the heading wraps, so the logo leads it instead of trailing alone */
+@media(max-width:560px){.case-logo{order:-1;margin-left:0;height:30px;}}
+@media(max-width:880px){.case-body{grid-template-columns:1fr;gap:18px;}}
 @media(max-width:880px){
   .svc-grid{grid-template-columns:1fr;}
   .rates-grid{grid-template-columns:1fr;}

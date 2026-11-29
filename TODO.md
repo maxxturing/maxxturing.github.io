@@ -150,9 +150,10 @@ on the open card.)
   the four `.sp-topics-h` headings are h3s, with weight and line height pinned
   to what they had as h4s; the timeline's year markers are `role="heading"
   aria-level="2"`; the contact partial is a named region (`aria-labelledby`);
-  the timeline's fixed Top button sits inside its footer. **Still not
-  checked:** a screen reader (VoiceOver) on a phone. Automated checks catch
-  structure, names and contrast, not how it sounds or flows.
+  the timeline's fixed Top button sits inside its footer. A manual
+  screen-reader pass (VoiceOver on a phone) was dropped on 29 November: Maxx
+  decided against it, so this automated pass is the accessibility baseline.
+  It catches structure, names and contrast, not how the pages sound or flow.
 
 ## 4. Beyond work gallery: loose ends
 

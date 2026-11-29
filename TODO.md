@@ -4,8 +4,8 @@ Open work on the site. Each item says where it lives and what you need to know
 to start, so none of it needs rediscovering. Not published — see `NOPUBLISH` in
 `tools/build-site.py`.
 
-Last brought up to date on **28 November 2026**, after the site review and the
-timeline work that followed it. Items are renumbered every time something is
+Last brought up to date on **29 November 2026**, after the site review, the
+timeline work that followed it, and the Fractional COO case studies. Items are renumbered every time something is
 removed, so a stale "item N" reference anywhere is a bug.
 
 Done and removed on 26–27 November: Font Awesome icons (every timeline entry
@@ -35,6 +35,15 @@ home page and on the timeline's CBP leaving entry (Aug 2026); the 1994 entry's
 Aylestone Park chapter, from Maxx's mum; `hero.jpg` renamed
 `sp-nef-mentoring.jpg` (it was never the hero); and 60 more photos re-encoded,
 24.5 MB → 10.3 MB.
+
+Done on 29 November: the timeline filter address is `?category=`; Escape
+closes a gallery tile opened by hovering; icons on the Fractional COO cards;
+three case studies (Centre for British Progress, Accompany Capital, Centre for
+Entrepreneurs), each with rotating photos, the client's logo and a timeline
+link; every photo stage holds still under the mouse or keyboard focus and for
+reduced motion; the page title leads with "Fractional COO"; the COO section
+ends with "Book an intro call"; the category review (item 2); and an
+automated accessibility pass (item 3).
 
 **Images.** Re-encode JPEGs with `ffmpeg -map_metadata -1 -q:v 5`, which drops
 EXIF/GPS but keeps the ICC profile — several photos are Adobe RGB or Display
@@ -87,7 +96,14 @@ re-derives them.
   with a footer opt-out — see item 3). Google Maps and YouTube load only when
   someone clicks; fonts are self-hosted.
 
-## 2. Review the timeline categories and filtering
+## 2. Timeline categories and filtering (reviewed 29 November)
+
+Reviewed entry by entry on 29 November. Four changed: UCL teaching (Apr 2023)
+now leads with Ventures, like Startbook for Schools; the hall campaign
+(Nov 2026) gained Life, like the Percival Estate Community; the Airbnb entry
+(May 2024) gained Life; Started NEF Fast Track (Sep 2019) gained Ventures.
+Counts after: Ventures 29, Politics 8, Learning 17, Life 17, of 59. The notes
+below stay for the next time an entry is added.
 
 Both live near the top of `timeline/index.html`'s inline JS. (The colours
 were re-picked on 27 November: closest pair now CIE76 dE 41, all at least 7:1
@@ -110,9 +126,11 @@ on the open card.)
   footer's "Cookie settings" dialog. If this ever changes, the alternatives
   are GA behind a consent banner (Consent Mode, denied by default) or a
   cookieless tool such as Umami.
-- **NEF Pitch Days.** Covered in the Oct 2020 entry, not an entry of their
-  own: seven events, June 2020 to 13 October 2023, every final hosted by Maxx
-  from June 2021. Maxx has the run-sheets and decks; ask rather than guess.
+- **NEF Pitch Days.** Decided 29 November: no entry of their own. The Oct 2020
+  entry covers them (seven events, June 2020 to 13 October 2023, every final
+  hosted by Maxx from June 2021; he ran the May 2023 Alumni Demo Day but did
+  not host it), and the Centre for Entrepreneurs case study on the home page
+  links there. Maxx has the run-sheets and decks; ask rather than guess.
 - **Tech for Good 2024 photos.** The timeline carousel shows the 2025 final;
   no 2024 photos were found in the Startbook Drive or on startbook.co.uk.
 - **Timeline crops left alone:** `tl-ef`, `tl-nefcohort` and `tl-oxent` lose
@@ -122,8 +140,19 @@ on the open card.)
   nav, filters, years, then one stop per entry; closed entries' links are
   skipped; Enter opens and closes with focus kept on the header; carousels page
   by Enter (Previous disabled at the start); an open entry's map loads at once,
-  so Tab passes through Google Maps' own controls and then moves on. **Still
-  not checked:** a screen reader (VoiceOver) on a phone.
+  so Tab passes through Google Maps' own controls and then moves on.
+- **Automated accessibility, checked 29 November** with axe-core 4.10.3 (WCAG
+  2.2 A/AA and best practice) in WebKit, at desktop and phone width, with
+  animations off (mid-fade elements otherwise fail contrast falsely): the home
+  page, timeline and 404 pass. Fixed to get there: `--muted2` raised to
+  `#928270`, the least that clears 4.5:1 on every panel shade; a `<main>` on the
+  home page (it closes after the contact partial's end marker, not inside it);
+  the four `.sp-topics-h` headings are h3s, with weight and line height pinned
+  to what they had as h4s; the timeline's year markers are `role="heading"
+  aria-level="2"`; the contact partial is a named region (`aria-labelledby`);
+  the timeline's fixed Top button sits inside its footer. **Still not
+  checked:** a screen reader (VoiceOver) on a phone. Automated checks catch
+  structure, names and contrast, not how it sounds or flows.
 
 ## 4. Beyond work gallery: loose ends
 

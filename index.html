@@ -330,7 +330,12 @@
         </div>
       </div>
       <div class="case-body">
-        <img class="case-photo" src="assets/img/tl-cbp-stairs.jpg" alt="The Centre for British Progress team on a staircase" loading="lazy" decoding="async" />
+        <div class="sp-stage case-stage" id="cbpStage">
+          <img class="on" src="assets/img/tl-cbp-stairs.jpg" alt="The Centre for British Progress team on a staircase" data-cap="The team, together" loading="lazy" decoding="async" />
+          <img src="assets/img/tl-cbp1.jpg" alt="Maxx presenting at the CBP Summer Party" data-cap="Running the Summer Party · 2025" loading="lazy" decoding="async" />
+          <img src="assets/img/tl-cbp2.jpg" alt="The Centre for British Progress team" data-cap="The CBP team" loading="lazy" decoding="async" />
+          <div class="sp-cap" id="cbpCap">The team, together</div>
+        </div>
         <div>
           <p class="rates-note">I set up the organisation from day one: payroll, contracts, internal systems and the launch event, plus the website and brand, delivered on schedule with external developers. For most of the first year I was the whole operations function, building the processes for comms, events and hiring on Slack, an Airtable CRM and a staff handbook, and setting up the board and its first meetings. Reserves held at around £400k while the team grew.</p>
           <a class="case-more" href="/timeline/#founding-coo-of-british-progress">More on the timeline →</a>
@@ -366,7 +371,13 @@
         </div>
       </div>
       <div class="case-body">
-        <img class="case-photo" src="assets/img/tl-techimpact-06.jpg" alt="Maxx on stage hosting the TechImpact final, under a slide reading Introducing your host" loading="lazy" decoding="async" />
+        <div class="sp-stage case-stage" id="accStage">
+          <img class="on" src="assets/img/tl-techimpact-06.jpg" alt="Maxx on stage hosting the TechImpact final, under a slide reading Introducing your host" data-cap="Opening the final · Civic Hall" loading="lazy" decoding="async" />
+          <img src="assets/img/tl-techimpact-09.jpg" alt="The audience at Civic Hall for the TechImpact final" data-cap="The audience at Civic Hall" loading="lazy" decoding="async" />
+          <img src="assets/img/tl-techimpact-04.jpg" alt="The judging panel scoring pitches" data-cap="The judges" loading="lazy" decoding="async" />
+          <img src="assets/img/tl-techimpact-14.jpg" alt="Maxx with the judging panel" data-cap="With the judging panel" loading="lazy" decoding="async" />
+          <div class="sp-cap" id="accCap">Opening the final · Civic Hall</div>
+        </div>
         <div>
           <p class="rates-note">Accompany Capital brought me in during December 2023 to design and run a startup competition with the Tech Incubator at Queens College. Over three months, founders went through quarter-finals, pitch-video semi-finals and finalist selection on Startbook, and eight reached the final on 11 March 2024 at Civic Hall, Union Square, as that month’s NY Tech Meetup. I flew out to co-host it with Doug Binette of NY Tech Alliance. They came back for the ScaleUp Bronx Business Pitch Challenge, which I designed and prepared remotely.</p>
           <a class="case-more" href="/timeline/#took-startbook-to-new-york">More on the timeline →</a>
@@ -1275,14 +1286,24 @@
     });
   });
 
-  // rotating / swappable photo galleries (speaking + communities)
-  function initRotator(stageId, thumbsId, capId){
+  // Rotating photo stages: speaking and communities (with thumbnails) and the
+  // two case studies (without). Each moves on by itself every `every` ms, but
+  // holds still while a mouse is over it or its thumbnails, or keyboard focus
+  // is on a thumbnail, so nothing changes under someone reading a caption or
+  // aiming at a thumbnail; and it never moves by itself for visitors who ask
+  // for reduced motion (a thumbnail still switches the photo). Keyboard focus
+  // counts only when :focus-visible, since Chrome focuses a clicked button
+  // and Safari does not, and a click should not stop the stage for good.
+  const rotateCalm = matchMedia('(prefers-reduced-motion:reduce)');
+  function initRotator(stageId, thumbsId, capId, every = 4500){
     const stage = document.getElementById(stageId);
     if (!stage) return;
     const imgs = [...stage.querySelectorAll('img')];
-    const thumbs = [...document.querySelectorAll('#'+thumbsId+' .sp-thumb')];
+    const strip = thumbsId ? document.getElementById(thumbsId) : null;
+    const thumbs = strip ? [...strip.querySelectorAll('.sp-thumb')] : [];
     const cap = document.getElementById(capId);
-    let i = 0, timer;
+    const hold = new Set();
+    let i = 0, timer = 0;
     function show(n){
       i = n;
       imgs.forEach((im,k)=>im.classList.toggle('on', k===n));
@@ -1290,12 +1311,30 @@
       if (cap) cap.textContent = imgs[n].dataset.cap;
     }
     function next(){ show((i+1)%imgs.length); }
-    function start(){ timer = setInterval(next, 4500); }
-    thumbs.forEach((t,k)=>t.addEventListener('click', ()=>{ show(k); clearInterval(timer); start(); }));
+    function stop(){ clearInterval(timer); timer = 0; }
+    function start(){
+      stop();
+      if (!hold.size && !rotateCalm.matches && imgs.length > 1) timer = setInterval(next, every);
+    }
+    thumbs.forEach((t,k)=>t.addEventListener('click', ()=>{ show(k); start(); }));
+    [stage, strip].forEach(el => {
+      if (!el) return;
+      el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { hold.add(el); stop(); } });
+      el.addEventListener('pointerleave', () => { if (hold.delete(el)) start(); });
+      el.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) { hold.add('focus'); stop(); } });
+      el.addEventListener('focusout', e => {
+        if (stage.contains(e.relatedTarget) || strip?.contains(e.relatedTarget)) return;
+        if (hold.delete('focus')) start();
+      });
+    });
+    rotateCalm.addEventListener('change', start);
     start();
   }
   initRotator('spStage','spThumbs','spCap');
   initRotator('commStage','commThumbs','commCap');
+  // the case studies sit beside text being read as evidence: a slower turn
+  initRotator('cbpStage', null, 'cbpCap', 6000);
+  initRotator('accStage', null, 'accCap', 6000);
 </script>
 </body>
 </html>

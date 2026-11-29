@@ -263,12 +263,16 @@ h1,h2,h3{font-weight:600;letter-spacing:-0.03em;line-height:1.02;margin:0;}
 .rates.case{margin:34px 0 34px;}
 .case .quote{margin-top:22px;background:var(--panel2);}
 .rates-note{margin:22px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:14.5px;line-height:1.6;color:var(--muted);}
-/* a case study's photo sits beside its story; the box is reserved by
-   aspect-ratio, so the image needs no width/height (see CLAUDE.md) */
+/* a case study's photos sit beside its story, in a .sp-stage that turns
+   (initRotator in index.html); the stage's aspect-ratio reserves the box, so
+   the images need no width/height (see CLAUDE.md) */
 .case-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;align-items:center;
   margin-top:22px;padding-top:22px;border-top:1px solid var(--line);}
 .case-body .rates-note{margin:0;padding:0;border:0;}
-.case-photo{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:12px;border:1px solid var(--line);}
+/* natural colour, unlike the speaking and communities stages' orange grade */
+/* .sp-stage.case-stage: .sp-stage's own rules come later in this file */
+.sp-stage.case-stage{border-radius:12px;}
+.sp-stage.case-stage img{filter:none;}
 .case-more{display:inline-block;margin-top:12px;font-family:var(--mono);font-size:12.5px;color:var(--orange);text-decoration:none;}
 .case-more:hover{text-decoration:underline;}
 /* the client's logo, right of the heading (which names the client, so alt="");

@@ -21,7 +21,7 @@ Done on 27–28 November: timeline titles in the past tense with job titles
 capitalised; Percival Estate Community (Jan 2025) and the Tompion Community
 Hall campaign (Nov 2026) entries; running (May 2026, with the pace chart) and
 fitness (Aug 2025) entries; adventure entries dated; the category filter in
-the address (`?cat=`); jump-to-year links; the timeline's own sharing image;
+the address (`?category=`, renamed from `?cat=` on 29 November, which still works); jump-to-year links; the timeline's own sharing image;
 `robots.txt` asking the Internet Archive not to crawl; and no em dashes in
 page copy (separators are `·`). Four are kept on purpose: the home page's
 meta description, the 404 eyebrow, the `/cv/` frame title and the gallery's
@@ -96,8 +96,8 @@ on the open card.)
 - **The filter pills** are built from `CATS`, so adding or renaming a category
   flows through automatically, counts included. The filter is multi-select
   (an entry shows if it carries any chosen category; all four chosen folds
-  back to `All`) and lives in the address as `?cat=life,venture`, so links can
-  arrive pre-filtered. `?cat=` sits beside an entry's `#anchor`; if a link's
+  back to `All`) and lives in the address as `?category=life,venture`, so links can
+  arrive pre-filtered (the old `?cat=` is still read, then rewritten). `?category=` sits beside an entry's `#anchor`; if a link's
   filter would hide the entry it names, the entry wins and the filter drops.
 - **Category order matters.** Each entry's `cat` array drives both `data-cats`
   (the filter) and the `.tl-cat` tag row, and the *first* entry in the array
@@ -150,7 +150,19 @@ gallery), or the grid thrashes.
 
 Verified in Chrome on desktop and in a phone-width frame. Still open:
 
-- **Never tested:** desktop Safari and Firefox. A real phone was checked by
+- **Safari and Firefox, checked 28 November** with Playwright's WebKit 27.2
+  (Safari's engine) and Firefox 159 builds, not the shipped apps: the 3×3
+  layout, opening after the 500ms rest, clips playing, the letterbox backdrop,
+  tall tiles, the kangaroo prints, the lizard loupe, keyboard open and close,
+  and no script errors all pass in both. **Escape** used to close a tile only
+  when focus was inside it (the keyboard path), so a tile opened by hovering
+  ignored it in every browser, Chrome included. Fixed on 29 November with a
+  page-wide Escape listener (beside `intend()` in the page script) that closes
+  whatever is open and cancels a sweep in progress; it leaves Escape to the
+  cookie dialog and the mobile menu while either is open. Focus is deliberately
+  not moved on hover: Space would then press the badge (turning a clip's sound
+  on) instead of scrolling, and a clip closes when focus leaves it.
+- A real phone was checked by
   hand on 26 November and works, including the three still tiles — kanga
   selfies (`.has-deal`), bush walk snaps (`.has-shot`) and scaly sidekick
   (`.has-macro`, whose loupe opens only within `NEAR` of the lizard when a

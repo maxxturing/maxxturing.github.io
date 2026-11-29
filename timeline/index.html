@@ -696,7 +696,7 @@ pills.forEach(([k,label,cnt]) => {
   });
   filterEl.appendChild(b);
 });
-// The choice lives in the address as ?cat=life,venture, so a link can arrive
+// The choice lives in the address as ?category=life,venture, so a link can arrive
 // pre-filtered; it sits beside an entry's #anchor without touching it.
 function applyFilter() {
   // every category on is the same as none: fold it back into All
@@ -710,13 +710,16 @@ function applyFilter() {
     it.classList.toggle('is-hidden', picked.size > 0 && !it.dataset.cats.split(' ').some(c => picked.has(c)));
   });
   const cats = Object.keys(CATS).filter(c => picked.has(c));
-  history.replaceState(null, '', location.pathname + (cats.length ? '?cat=' + cats.join(',') : '') + location.hash);
+  history.replaceState(null, '', location.pathname + (cats.length ? '?category=' + cats.join(',') : '') + location.hash);
   syncYears();
   requestAnimationFrame(updateProgress);
 }
-// Arriving with ?cat=: unknown names are ignored, and if the link also names
+// Arriving with ?category=: unknown names are ignored, and if the link also names
 // an entry the filter would hide, the entry wins and the filter is dropped.
-(new URLSearchParams(location.search).get('cat') || '').split(',').forEach(c => { if (CATS[c]) picked.add(c); });
+// ?cat= was the name until 29 November 2026; links already shared with it still
+// work, and applyFilter below rewrites the address to ?category=.
+const qs = new URLSearchParams(location.search);
+(qs.get('category') || qs.get('cat') || '').split(',').forEach(c => { if (CATS[c]) picked.add(c); });
 if (picked.size) {
   const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
   if (target && target.classList.contains('tl-item') && !target.dataset.cats.split(' ').some(c => picked.has(c))) picked.clear();

@@ -224,9 +224,20 @@ h1,h2,h3{font-weight:600;letter-spacing:-0.03em;line-height:1.02;margin:0;}
 /* the icon sits left of the number; on hover it fills orange with the border */
 .svc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
 .svc-top .svc-n{margin-bottom:0;}
-.svc-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;color:var(--orange);background:rgba(255,138,51,.08);border:1px solid rgba(255,138,51,.22);transition:background .25s,color .25s,border-color .25s;}
+.svc-ic{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:11px;color:var(--orange);background:rgba(255,138,51,.08);border:1px solid rgba(255,138,51,.22);transition:background .25s,color .25s,border-color .25s;}
 .svc-ic svg{height:18px;width:auto;fill:currentColor;}   /* FA icons share a height, not a width */
 .svc:hover .svc-ic{background:var(--orange);border-color:var(--orange);color:var(--bg);}
+/* The capability icons' hover animations (the page script). A moving part
+   turns about its own middle; the third tick waits hidden until the list
+   is ticked off. The rocket and its smoke are fixed to the viewport, above
+   the nav (z-index 50), so nothing clips them. */
+.svc-ic path{transform-box:fill-box;transform-origin:center;}
+.svc-ic .fx-t3{opacity:0;}
+.fx-float{position:absolute;left:100%;top:-2px;margin-left:8px;font:600 12px/1 var(--mono);font-style:normal;color:var(--orange);white-space:nowrap;pointer-events:none;}
+.fx-ring{position:absolute;inset:-1px;border:2px solid var(--orange);border-radius:50%;pointer-events:none;}
+.svc-ic.rk-away svg{visibility:hidden;}
+.rk-ship{position:fixed;z-index:61;fill:currentColor;pointer-events:none;}
+.rk-puff{position:fixed;z-index:60;border-radius:50%;pointer-events:none;}
 .svc h3{font-size:19px;margin:0 0 10px;letter-spacing:-0.01em;}
 .svc p{margin:0;font-size:14.5px;line-height:1.6;color:var(--muted);}
 .svc-foot{display:flex;flex-wrap:wrap;align-items:center;gap:20px;margin-top:38px;}

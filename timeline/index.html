@@ -73,21 +73,38 @@
   /* the marker carries the entry's icon: 32px, centred where the old 15px dot was */
   .tl-item .tl-dot{position:absolute;left:-49.5px;top:15.5px;width:32px;height:32px;border-radius:50%;background:var(--bg);
     display:flex;align-items:center;justify-content:center;
-    border:2px solid var(--orange);box-shadow:0 0 0 4px var(--bg);transition:transform .3s, box-shadow .3s;z-index:2;}
+    border:2px solid transparent;box-shadow:0 0 0 4px var(--bg);transition:transform .3s, box-shadow .3s;z-index:2;
+    /* the ring is the border, drawn as a background so an entry in two
+       categories gets half of each: first on the left, second on the right */
+    background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(90deg,var(--c,var(--orange)) 50%,var(--c2,var(--c,var(--orange))) 50%) border-box;}
   .tl-item.in .tl-dot{animation:pop .5s cubic-bezier(.2,1.4,.4,1) both;}
   .tl-item .tl-dot svg{width:15px;height:15px;fill:currentColor;}
   @keyframes pop{0%{transform:scale(.2);}100%{transform:scale(1);}}
 
-  .tl-card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px 22px;
+  .tl-card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px 22px;
     transition:border-color .25s, transform .25s, background .25s;}
-  .tl-card:hover{border-color:var(--orange);background:var(--panel2);}
+  /* the lit border: a ring over the card's own, blending from the first
+     category's colour on the left to the second's on the right (one colour
+     for most entries), faded in on hover, keyboard focus and while open */
+  .tl-card::before{content:'';position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;
+    background:linear-gradient(90deg,var(--c,var(--orange)),var(--c2,var(--c,var(--orange))));
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+    mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+    opacity:0;transition:opacity .25s;}
+  .tl-card:hover::before,.tl-card:focus-within::before,.tl-card.open::before{opacity:1;}
+  .tl-card:hover{background:var(--panel2);}
   .tl-card:not(.open){cursor:pointer;}   /* a closed card opens from anywhere on it */
   /* keyboard focus should light the card up the same way hovering it does */
-  .tl-card:focus-within{border-color:var(--orange);background:var(--panel2);}
-  .tl-card.open{border-color:var(--orange);transform:none;background:var(--panel2);}
+  .tl-card:focus-within{background:var(--panel2);}
+  .tl-card.open{transform:none;background:var(--panel2);}
   .tl-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap;}
   .tl-date{font-family:var(--mono);font-size:12.5px;letter-spacing:.05em;color:var(--ink2);}
-  .tl-date b{color:var(--orange);font-weight:600;}
+  /* --c and --c2 are the entry's first and second category colours (the same
+     for a single category), set on .tl-item by the script. They colour the
+     marker, the month and the card's hover and open states, so each card
+     matches its marker. The spine, years and links stay orange. */
+  .tl-date b{font-weight:600;color:transparent;-webkit-background-clip:text;background-clip:text;
+    background-image:linear-gradient(90deg,var(--c,var(--orange)),var(--c2,var(--c,var(--orange))));}
   .tl-cats{display:flex;gap:14px;flex-wrap:wrap;justify-content:flex-end;}
   .tl-cat{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
     display:flex;align-items:center;gap:7px;color:var(--muted);}
@@ -102,10 +119,12 @@
     text-align:left;cursor:pointer;}
   .tl-toggle:focus-visible{outline:2px solid var(--orange);outline-offset:4px;border-radius:8px;}
   .tl-title{font-size:19px;line-height:1.2;letter-spacing:-0.01em;transition:color .2s;}
-  .tl-card:hover .tl-title,.tl-card.open .tl-title{color:var(--orange);}
+  .tl-card:hover .tl-title,.tl-card.open .tl-title{color:transparent;-webkit-background-clip:text;background-clip:text;
+    background-image:linear-gradient(90deg,var(--c,var(--orange)),var(--c2,var(--c,var(--orange))));}
   .tl-chev{flex:none;width:26px;height:26px;border:1px solid var(--line2);border-radius:7px;display:flex;align-items:center;
     justify-content:center;color:var(--muted);font-size:16px;transition:transform .35s, color .2s, border-color .2s;margin-top:2px;}
-  .tl-card.open .tl-chev{transform:rotate(135deg);color:var(--orange);border-color:var(--orange);}
+  .tl-card.open .tl-chev{transform:rotate(135deg);color:var(--c,var(--orange));border-color:transparent;
+    background:linear-gradient(var(--panel2),var(--panel2)) padding-box,linear-gradient(90deg,var(--c,var(--orange)),var(--c2,var(--c,var(--orange)))) border-box;}
 
   .tl-collapse{display:grid;transition:grid-template-rows .42s cubic-bezier(.3,.7,.2,1), opacity .3s ease;}
   .tl-collapse>div{overflow:hidden;min-height:0;}
@@ -468,6 +487,11 @@ const ICONS = {
   'volleyball': [512, 'M511.8 267.4c-26.1 8.7-53.4 13.8-81 15.1c9.2-105.3-31.5-204.2-103.2-272.4C434.1 41.1 512 139.5 512 256c0 3.8-.1 7.6-.2 11.4zm-3.9 34.7c-5.8 32-17.6 62-34.2 88.7c-97.5 48.5-217.7 42.6-311.9-24.5c23.7-36.2 55.4-67.7 94.5-91.8c79.9 43.2 170.1 50.8 251.6 27.6zm-236-55.5c-2.5-90.9-41.1-172.7-101.9-231.7C196.8 5.2 225.8 0 256 0c2.7 0 5.3 0 7.9 .1c90.8 60.2 145.7 167.2 134.7 282.3c-43.1-2.4-86.4-14.1-126.8-35.9zM138 28.8c20.6 18.3 38.7 39.4 53.7 62.6C95.9 136.1 30.6 220.8 7.3 316.9C2.5 297.4 0 277 0 256C0 157.2 56 71.5 138 28.8zm69.6 90.5c19.5 38.6 31 81.9 32.3 127.7C162.5 294.6 110.9 368.9 90.2 451C66 430.4 45.6 405.4 30.4 377.2c6.7-108.7 71.9-209.9 177.1-257.9zM256 512c-50.7 0-98-14.7-137.8-40.2c5.6-27 14.8-53.1 27.4-77.7C232.2 454.6 338.1 468.8 433 441c-46 44-108.3 71-177 71z'],
   'wifi': [640, 'M54.2 202.9C123.2 136.7 216.8 96 320 96s196.8 40.7 265.8 106.9c12.8 12.2 33 11.8 45.2-.9s11.8-33-.9-45.2C549.7 79.5 440.4 32 320 32S90.3 79.5 9.8 156.7C-2.9 169-3.3 189.2 8.9 202s32.5 13.2 45.2 .9zM320 256c56.8 0 108.6 21.1 148.2 56c13.3 11.7 33.5 10.4 45.2-2.8s10.4-33.5-2.8-45.2C459.8 219.2 393 192 320 192s-139.8 27.2-190.5 72c-13.3 11.7-14.5 31.9-2.8 45.2s31.9 14.5 45.2 2.8c39.5-34.9 91.3-56 148.2-56zm64 160a64 64 0 1 0 -128 0 64 64 0 1 0 128 0z'],
 };
+// An entry in two categories gets a two-colour icon: left half the first
+// category's colour, right half the second's, split down the icon's middle.
+const twoTone = (svg, a, b, k) => svg
+  .replace('<svg ', `<svg style="fill:url(#tl-two-${k})" `)
+  .replace('><path', `><defs><linearGradient id="tl-two-${k}"><stop offset=".5" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/></linearGradient></defs><path`);
 const icon = n => { const [w, d] = ICONS[n]; return `<svg viewBox="0 0 ${w} 512" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`; };
 const CATS = {
   venture:  {label:'Ventures', color:'#FF8A33'},
@@ -560,11 +584,14 @@ DATA.forEach((e, i) => {
   const first = CATS[cats[0]];
   const el = document.createElement('div');
   el.className = 'tl-item reveal-up';
+  const second = CATS[cats[1]] || first;
+  el.style.setProperty('--c', first.color);
+  el.style.setProperty('--c2', second.color);
   el.id = slug(e.st);
   el.dataset.cats = cats.join(' ');
   const tags = cats.map(k=>`<span class="tl-cat"><span class="swatch" style="background:${CATS[k].color};"></span>${CATS[k].label}</span>`).join('');
   el.innerHTML = `
-    <div class="tl-dot" style="border-color:${first.color};color:${first.color};">${icon(e.ic)}</div>
+    <div class="tl-dot" style="color:${first.color};">${second === first ? icon(e.ic) : twoTone(icon(e.ic), first.color, second.color, i)}</div>
     <div class="tl-card">
       <div class="tl-meta">
         <span class="tl-date"><b>${e.d}</b> ${e.y}</span>
@@ -760,6 +787,28 @@ function updateProgress(){
     y.classList.toggle('lit', b.height > 0 && b.top + b.height / 2 <= reach);
   });
 }
+// The filled line takes each entry's colours: from an entry's marker down to
+// the next marker it is that entry's colour, blending from its first category
+// to its second when it has two, so the line becomes a colour record of the
+// journey. The stops are pixel positions on the whole spine, sized to it, so
+// they stay put as the fill grows. Anything that moves an entry (opening one,
+// filtering, resizing, a photo loading) resizes the list, which repaints it.
+function paintSpine(){
+  const top = spine.getBoundingClientRect().top;
+  const h = spine.offsetHeight;
+  const items = [...itemsEl.querySelectorAll('.tl-item')].filter(el => el.offsetParent !== null);
+  if (!items.length || !h) return;
+  const at = el => { const d = el.querySelector('.tl-dot').getBoundingClientRect(); return Math.round(d.top + d.height / 2 - top); };
+  const ys = items.map(at);
+  const stops = items.flatMap((el, k) => [
+    `${el.style.getPropertyValue('--c')} ${k ? ys[k] : 0}px`,
+    `${el.style.getPropertyValue('--c2')} ${k < items.length - 1 ? ys[k + 1] : h}px`
+  ]);
+  progress.style.backgroundImage = `linear-gradient(${stops.join(',')})`;
+  progress.style.backgroundSize = `100% ${h}px`;
+}
+if ('ResizeObserver' in window) new ResizeObserver(paintSpine).observe(itemsEl);
+paintSpine();
 window.addEventListener('scroll', updateProgress, {passive:true});
 window.addEventListener('resize', updateProgress);
 updateProgress();

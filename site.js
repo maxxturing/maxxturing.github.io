@@ -62,6 +62,43 @@
       note.textContent = msg;
     };
 
+    // A sent message flies off as a paper plane: out of the button, a dip, then
+    // away off the top of the page, leaving a dotted trail. Fixed to the
+    // viewport above the nav so nothing clips it. Not for reduced motion.
+    const flyPlane = () => {
+      if (!btn.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const r = btn.getBoundingClientRect();
+      const s = 28;
+      const plane = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      plane.setAttribute('viewBox', '0 0 512 512');
+      plane.setAttribute('aria-hidden', 'true');
+      plane.innerHTML = '<path d="M498.1 5.6c10.1 7 15.4 19.1 13.5 31.2l-64 416c-1.5 9.7-7.4 18.2-16 23s-18.9 5.4-28 1.6L284 427.7l-68.5 74.1c-8.9 9.7-22.9 12.9-35.2 8.1S160 493.2 160 480V396.4c0-4 1.5-7.8 4.2-10.7L331.8 202.8c5.8-6.3 5.6-16-.4-22s-15.7-6.4-22-.7L106 360.8 17.7 316.6C7.1 311.3 .3 300.7 0 288.9s5.9-22.8 16.1-28.7l448-256c10.7-6.1 23.9-5.5 34 1.4z"/>';
+      plane.style.cssText = `position:fixed;z-index:61;left:${r.right - s - 10}px;top:${r.top - s + 6}px;width:${s}px;height:${s}px;fill:#FBEFE4;pointer-events:none;`;
+      document.body.appendChild(plane);
+      const d = Math.max(r.top + 160, innerWidth - r.left) + 120;
+      const flight = plane.animate([
+        { transform: 'translate(0,0) rotate(0deg) scale(0)', easing: 'cubic-bezier(.2,.9,.3,1.3)' },
+        { transform: 'translate(0,-12px) rotate(-8deg) scale(1)', offset: .12, easing: 'ease-in-out' },
+        { transform: 'translate(52px,10px) rotate(20deg) scale(1)', offset: .32, easing: 'ease-in-out' },
+        { transform: `translate(${d * .3}px,${-d * .16}px) rotate(-4deg) scale(1)`, offset: .58, easing: 'ease-in' },
+        { transform: `translate(${d}px,${-d * .8}px) rotate(-14deg) scale(.85)` }
+      ], { duration: 1800, fill: 'forwards' });
+      // the trail: a dot from the tail every other frame while it flies
+      let frame = 0, raf = 0;
+      (function trail() {
+        const b = plane.getBoundingClientRect();
+        if (frame++ % 2 === 0 && frame > 8) {
+          const dot = document.createElement('i');
+          dot.setAttribute('aria-hidden', 'true');
+          dot.style.cssText = `position:fixed;z-index:60;left:${b.left + b.width * .2}px;top:${b.bottom - b.height * .3}px;width:3.5px;height:3.5px;border-radius:50%;background:#FBEFE4;pointer-events:none;`;
+          document.body.appendChild(dot);
+          dot.animate([{ opacity: .75 }, { opacity: 0 }], { duration: 1000 }).finished.then(() => dot.remove());
+        }
+        if (b.bottom > 0 && b.left < innerWidth) raf = requestAnimationFrame(trail);
+      })();
+      flight.finished.then(() => { cancelAnimationFrame(raf); plane.remove(); });
+    };
+
     btn.textContent = 'Sending…';
     try {
       const res = await fetch('https://api.web3forms.com/submit', {
@@ -74,6 +111,7 @@
         showNote(SENT, true);
         form.querySelectorAll('input,textarea').forEach(i => { if (i.type !== 'hidden' && i.type !== 'checkbox') i.value = ''; });
         btn.textContent = 'Sent \u2713';
+        flyPlane();
       } else {
         showNote(FAILED, false);
         btn.textContent = 'Send message';
@@ -128,6 +166,79 @@
   });
   // a click on the backdrop closes without saving
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close('cancel'); });
+})();
+
+(function () {
+  // The logo decodes itself on hover or keyboard focus: each letter flickers
+  // through random characters and settles in turn, left to right, a nod to the
+  // name. The nav is monospaced, so nothing shifts while it runs, and the
+  // link's accessible name is pinned so a screen reader never reads the noise.
+  // Not for reduced motion.
+  const logo = document.querySelector('.nav .logo');
+  if (!logo) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const texts = [];
+  const walk = (el) => el.childNodes.forEach(n => n.nodeType === 3 ? texts.push({ n, text: n.data }) : walk(n));
+  walk(logo);
+  logo.setAttribute('aria-label', logo.textContent.trim());
+  const GLYPHS = 'abcdefghijklmnopqrstuvwxyz0123456789#%&*';
+  let timer = 0;
+  const decode = () => {
+    if (timer || calm.matches) return;
+    const t0 = performance.now();
+    timer = setInterval(() => {
+      const t = performance.now() - t0;
+      let k = 0, done = true;
+      texts.forEach(({ n, text }) => {
+        n.data = [...text].map(ch => {
+          if (ch === '.' || t >= 160 + k++ * 60) return ch;
+          done = false;
+          return GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+        }).join('');
+      });
+      if (done) { clearInterval(timer); timer = 0; }
+    }, 50);
+  };
+  logo.addEventListener('pointerenter', decode);
+  logo.addEventListener('focus', () => { if (logo.matches(':focus-visible')) decode(); });
+})();
+
+(function () {
+  // An easter egg: the Konami code (up up down down left right left right B A)
+  // launches a fleet of rockets up and off the page, each trailing a streak,
+  // on every page that loads this file (home, timeline, 404). Its styles are
+  // inline so it needs nothing from site.css. Keys typed into a form field
+  // don't count. Not for reduced motion.
+  const CODE = 'ArrowUp ArrowUp ArrowDown ArrowDown ArrowLeft ArrowRight ArrowLeft ArrowRight b a';
+  const ROCKET = 'M156.6 384.9L125.7 354c-8.5-8.5-11.5-20.8-7.7-32.2c3-8.9 7-20.5 11.8-33.8L24 288c-8.6 0-16.6-4.6-20.9-12.1s-4.2-16.7 .2-24.1l52.5-88.5c13-21.9 36.5-35.3 61.9-35.3l82.3 0c2.4-4 4.8-7.7 7.2-11.3C289.1-4.1 411.1-8.1 483.9 5.3c11.6 2.1 20.6 11.2 22.8 22.8c13.4 72.9 9.3 194.8-111.4 276.7c-3.5 2.4-7.3 4.8-11.3 7.2v82.3c0 25.4-13.4 49-35.3 61.9l-88.5 52.5c-7.4 4.4-16.6 4.5-24.1 .2s-12.1-12.2-12.1-20.9V380.8c-14.1 4.9-26.4 8.9-35.7 11.9c-11.2 3.6-23.4 .5-31.8-7.8zM384 168a40 40 0 1 0 0-80 40 40 0 1 0 0 80z';
+  let keys = [];
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
+    keys = keys.concat(e.key.length === 1 ? e.key.toLowerCase() : e.key).slice(-10);
+    if (keys.join(' ') === CODE) { keys = []; launch(); }
+  });
+  function launch() {
+    if (!document.body.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const colours = ['#FF8A33', '#FBEFE4', '#FF8A33', '#E0743A'];
+    for (let k = 0; k < 16; k++) {
+      const s = 20 + Math.random() * 18;
+      const ship = document.createElement('div');
+      ship.setAttribute('aria-hidden', 'true');
+      ship.style.cssText = `position:fixed;z-index:70;pointer-events:none;width:${s}px;height:${s}px;` +
+        `left:${(Math.random() * 1.1 - .25) * innerWidth}px;top:${innerHeight + 20 + Math.random() * 60}px;color:${colours[k % colours.length]};`;
+      // the streak hangs off the tail (bottom left) and points back down the path
+      ship.innerHTML = `<span style="position:absolute;left:12%;top:88%;width:3px;height:${s * 4}px;margin-left:-1.5px;border-radius:2px;` +
+        `background:linear-gradient(currentColor,transparent);opacity:.7;transform:rotate(45deg);transform-origin:50% 0;"></span>` +
+        `<svg viewBox="0 0 512 512" style="position:absolute;inset:0;width:100%;height:100%;fill:currentColor;"><path d="${ROCKET}"/></svg>`;
+      document.body.appendChild(ship);
+      const d = innerHeight + innerWidth * .2 + 200;
+      ship.animate([
+        { transform: 'translate(0,0)' },
+        { transform: `translate(${d}px,${-d}px)` }
+      ], { duration: 1500 + Math.random() * 1300, delay: Math.random() * 900, easing: 'cubic-bezier(.5,0,.8,.5)', fill: 'backwards' })
+        .finished.then(() => ship.remove());
+    }
+  }
 })();
 
 // The footer's copyright year, kept current: the HTML carries the year the

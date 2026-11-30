@@ -64,6 +64,12 @@
   .tl-year span{position:absolute;left:-34px;top:50%;transform:translate(-50%,-50%);z-index:2;
     font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--orange);
     background:var(--bg);border:1px solid var(--line2);border-radius:999px;padding:3px 8px;}
+  /* lit once the progress line reaches it (the scroll script), with a pop */
+  .tl-year span{transition:background .35s,color .35s,border-color .35s,box-shadow .35s;}
+  .tl-year.lit span{background:var(--orange);color:var(--bg);border-color:var(--orange);
+    box-shadow:0 0 14px rgba(255,138,51,.45);animation:yr-pop .45s cubic-bezier(.2,1.4,.4,1);}
+  @keyframes yr-pop{50%{transform:translate(-50%,-50%) scale(1.2);}}
+  @media (prefers-reduced-motion:reduce){.tl-year.lit span{animation:none;}}
   /* the marker carries the entry's icon: 32px, centred where the old 15px dot was */
   .tl-item .tl-dot{position:absolute;left:-49.5px;top:15.5px;width:32px;height:32px;border-radius:50%;background:var(--bg);
     display:flex;align-items:center;justify-content:center;
@@ -736,9 +742,10 @@ const io = new IntersectionObserver((entries)=>{
 }, {threshold:0.15, rootMargin:'0px 0px -6% 0px'});
 document.querySelectorAll('.reveal-up').forEach(el=>io.observe(el));
 
-// scroll progress
+// scroll progress, and each year marker lights up once the line reaches it
 const spine = document.querySelector('.tl-spine');
 const progress = document.getElementById('progress');
+const yearMarks = [...document.querySelectorAll('.tl-year')];
 function updateProgress(){
   const r = spine.getBoundingClientRect();
   const vh = window.innerHeight;
@@ -747,6 +754,11 @@ function updateProgress(){
   let p = total ? passed/total : 0;
   if ((window.scrollY + vh) >= (document.documentElement.scrollHeight - 2)) p = 1;
   progress.style.height = (p*100) + '%';
+  const reach = r.top + total * p;
+  yearMarks.forEach(y => {
+    const b = y.getBoundingClientRect();
+    y.classList.toggle('lit', b.height > 0 && b.top + b.height / 2 <= reach);
+  });
 }
 window.addEventListener('scroll', updateProgress, {passive:true});
 window.addEventListener('resize', updateProgress);

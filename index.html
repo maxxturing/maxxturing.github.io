@@ -1549,6 +1549,71 @@
       });
     });
   })();
+
+  // Case-study figures count up the first time they come into view, and the
+  // two words ("Approved", "Rebooked") land like a rubber stamp. Only a row
+  // that starts below the screen takes part, so nothing already in view (nor
+  // a renderer with a tall window) ever shows a zero, and printing restores
+  // the real values. Never for reduced motion.
+  (function(){
+    if (rotateCalm.matches || !('IntersectionObserver' in window) || !document.body.animate) return;
+    const NUM = /\d+(?:\.\d+)?/g, HAS = /\d/;
+    const ease = t => 1 - Math.pow(1 - t, 3);
+    const rows = new Map();
+    document.querySelectorAll('.rates.case .rates-grid').forEach(grid => {
+      const parts = [...grid.querySelectorAll('.rate-v')].map(v => HAS.test(v.textContent)
+        // the figures are in the value's own text; the em suffixes carry none
+        ? { v, nodes: [...v.childNodes].filter(n => n.nodeType === 3 && HAS.test(n.data)).map(n => ({ n, text: n.data })) }
+        : { v, stamp: true });
+      const show = (part, p) => part.nodes.forEach(({ n, text }) => {
+        n.data = p >= 1 ? text : text.replace(NUM, m => (parseFloat(m) * p).toFixed((m.split('.')[1] || '').length));
+      });
+      rows.set(grid, {
+        armed: false, seen: false,
+        zero(){ parts.forEach(part => part.stamp ? part.v.classList.add('stamp-wait') : show(part, 0)); },
+        done(){ parts.forEach(part => part.stamp ? part.v.classList.remove('stamp-wait') : show(part, 1)); },
+        play(){
+          parts.forEach((part, k) => setTimeout(() => {
+            if (part.stamp) {
+              part.v.classList.remove('stamp-wait');
+              part.v.animate([
+                { opacity: 0, transform: 'scale(2.4) rotate(-12deg)' },
+                { opacity: 1, transform: 'scale(.94) rotate(-3deg)', offset: .55 },
+                { opacity: 1, transform: 'scale(1.03) rotate(-1deg)', offset: .78 },
+                { opacity: 1, transform: 'scale(1) rotate(0deg)' }
+              ], { duration: 560, easing: 'cubic-bezier(.4,0,.6,1)' });
+              // the thud: the box jolts as the stamp hits
+              part.v.closest('.rate').animate([
+                { transform: 'translate(0,0)' }, { transform: 'translate(-2px,2px)' },
+                { transform: 'translate(2px,-1px)' }, { transform: 'translate(0,0)' }
+              ], { duration: 180, delay: 300 });
+              return;
+            }
+            const t0 = performance.now();
+            (function step(now){
+              const t = Math.min((now - t0) / 1300, 1);
+              show(part, t < 1 ? ease(t) : 1);
+              if (t < 1) requestAnimationFrame(step);
+            })(t0);
+          }, k * 160 + (part.stamp ? 250 : 0)));
+        }
+      });
+    });
+    const io = new IntersectionObserver(entries => entries.forEach(e => {
+      const row = rows.get(e.target);
+      if (!row.seen) {
+        row.seen = true;
+        if (e.boundingClientRect.top > innerHeight) { row.armed = true; row.zero(); }
+        else io.unobserve(e.target);
+      } else if (row.armed && e.intersectionRatio >= .4) {
+        row.armed = false;
+        io.unobserve(e.target);
+        row.play();
+      }
+    }), { threshold: [0, .4] });
+    rows.forEach((row, grid) => io.observe(grid));
+    addEventListener('beforeprint', () => rows.forEach(row => { if (row.armed) row.done(); }));
+  })();
 </script>
 </body>
 </html>

@@ -20,13 +20,38 @@ title shown, `sb` the one-line summary, `b` the expanded HTML, and `st` a short
 title used only for the entry's URL slug, so changing it breaks shared links), and the categories live
 in a `CATS` map above it. No icon font is loaded anywhere on the site: the
 timeline's entry icons are Font Awesome Free SVG paths inlined in its `ICONS`
-map (see `TODO.md` item 1), and the remaining arrows are Unicode glyphs.
+map (see Working notes below), and the remaining arrows are Unicode glyphs.
 
-## Open work
+## Working notes
 
-Tracked in `TODO.md`, not here — file and line references included so items can
-be picked up cold. Read it before starting anything; several items warn about
-sync traps you would otherwise walk into.
+There is no to-do file. `TODO.md` was deleted on 29 November 2026 with nothing
+left open; git history has its old versions. These are the notes from it that
+are recorded nowhere else.
+
+- **Photos.** Re-encode JPEGs with `ffmpeg -map_metadata -1 -q:v 5`: that drops
+  EXIF and GPS but keeps the colour profile. Several photos are Adobe RGB or
+  Display P3, and stripping the profile washes them out. The hero is served as
+  `hero-portrait.webp` inside a `<picture>`. It was made with `cwebp` after
+  converting to sRGB with `sips`, since `cwebp` drops the profile. The
+  untouched JPEG is the fallback and the image in the JSON-LD.
+- **Timeline icons.** To add one, take
+  `@fortawesome/fontawesome-free@6.5.2/svgs/solid/<name>.svg` and add its
+  `[viewBox width, path]` to `ICONS`.
+- **Timeline categories.** The *first* entry in an entry's `cat` array sets its
+  accent colour (`CATS[cats[0]]`). The filter pills are built from `CATS`. The
+  filter lives in the address as `?category=life,venture`, and old `?cat=` links
+  are still read, then rewritten. If a link's filter would hide the entry its
+  `#anchor` names, the entry wins and the filter drops.
+- **Gallery.** It is built for exactly nine tiles; a tenth needs a decision
+  about where it sits. Two values are kept in step by hand: `--hover` on `.gal`
+  must equal `HOVER` in the page script, and `--d` on `.deal-print.p1`–`p4`
+  must equal `SHOT_AT` + n × `BURST`.
+- **Accessibility baseline.** axe-core (WCAG 2.2 A/AA) passed on the home page,
+  the timeline and the 404 on 29 November, at desktop and phone width.
+  `--muted2` (`#928270`) is the lowest grey that clears 4.5:1 on every panel
+  shade, so don't darken it. The home page's `</main>` sits *after* the
+  contact partial's end marker; inside the markers it makes
+  `sync-partials.py --check` fail.
 
 ## Gotchas
 
@@ -52,16 +77,15 @@ load-bearing. Its URL is frozen: emails already sent point at that exact path
 and can never be updated, so it cannot be renamed or tidied into `assets/` no
 matter how odd it looks at the root. The signature itself has since been
 replaced, which does not help — the old emails are still out there. Keep it,
-keep its name. README and `TODO.md` say the same.
+keep its name. README says the same.
 
 **...and must search only the *published* files.** The other half of the same
-trap: `TODO.md` names `london.mp4`, `avatar-256px.png` and `meta-cover.png` in
-prose, and `README.md` names `logo-maxxturing.svg`. Search every tracked file
-and all four look referenced, so a 50.7 MB answer comes back as 6.9 MB. Build
-the haystack from `git ls-files` minus `NOPUBLISH` — the same list
-`build-site.py` publishes — since only a published file can cause one to be
-served. (Sizes: the TODO quotes MiB, a scan in bytes reports MB. 48.4 MiB and
-50.7 MB are the same pile.)
+trap: this file and `README.md` name files such as `avatar-256px.png` and
+`logo-maxxturing.svg` in prose. Search every tracked file and those files look
+referenced. One sweep came back as 6.9 MB that way when the real answer was
+50.7 MB. Build the haystack from `git ls-files` minus `NOPUBLISH`, the same
+list `build-site.py` publishes, since only a published file can cause another
+to be served.
 
 **`build-site.py` publishes what `git ls-files` reports, minus `NOPUBLISH`.**
 Two consequences: an uncommitted file will not ship no matter what is on disk

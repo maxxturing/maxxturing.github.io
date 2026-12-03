@@ -60,8 +60,8 @@ it borrows:
 ```
 
 Current partials are `contact.html` (the contact section, on the two long pages)
-and `analytics.html` (the GA4 tag, on all four — so the measurement ID has one
-home). Which pages get rewritten is the `TARGETS` list in the script; a page
+and `analytics.html` (the GA4 tag, plus the Microsoft Clarity recorder, on all
+four — so each ID has one home). Which pages get rewritten is the `TARGETS` list in the script; a page
 without the markers is left alone either way.
 
 Edit the file in `_partials/`, then rewrite the pages that borrow it:
@@ -134,9 +134,3 @@ the site loads no icon font and pulls its typefaces from Google Fonts via an
 ## Reference
 
 - GitHub Pages with a custom workflow: https://docs.github.com/pages
-
-### Mobile / accessibility reminders
-
-- Viewport meta: `<meta name="viewport" content="width=device-width, initial-scale=1">`
-- Keep media responsive: `img, embed, object, video { max-width: 100%; }`
-- Tap targets: `nav a, button { min-width: 48px; min-height: 48px; }` with ~40px spacing.

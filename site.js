@@ -125,15 +125,16 @@
 
 (function () {
   // Cookie settings. The footer link opens a dialog explaining what Google
-  // Analytics collects, with one switch, on by default. Switching it off
-  // stores "ga-consent" = "denied" (the analytics partial reads it on every
-  // page), turns GA off for this page and clears its cookies.
+  // Analytics and Microsoft Clarity collect, with one switch, on by default.
+  // Switching it off stores "ga-consent" = "denied" (the analytics partial
+  // reads it on every page), turns both off for this page and clears their
+  // cookies.
   const btn = document.getElementById('gaOpt');
   if (!btn || typeof HTMLDialogElement !== 'function') return;
   const isOff = () => { try { return localStorage.getItem('ga-consent') === 'denied'; } catch (e) { return false; } };
   const clearCookies = () => {
     const host = location.hostname.split('.');
-    document.cookie.split(';').map(c => c.split('=')[0].trim()).filter(n => n.startsWith('_ga')).forEach(n => {
+    document.cookie.split(';').map(c => c.split('=')[0].trim()).filter(n => n.startsWith('_ga') || n === '_clck' || n === '_clsk').forEach(n => {
       for (let k = 0; k < host.length; k++) {
         document.cookie = `${n}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=${host.slice(k).join('.')}`;
       }
@@ -149,7 +150,8 @@
     '<h3 id="cookieDlgTitle">Cookie settings</h3>' +
     '<p>This site uses <strong>Google Analytics</strong> to see how it is used: which pages are read, for how long, and roughly where visitors are, to city level. ' +
     'Its cookies recognise a returning browser, and Google processes the data. Nothing is used for advertising.</p>' +
-    '<label class="cookie-row"><span><b>Analytics cookies</b><small>Google Analytics · _ga, _ga_*</small></span>' +
+    '<p>It also records visits with <strong>Microsoft Clarity</strong>: clicks, scrolling and mouse movement, with anything typed into forms hidden. Microsoft processes that data.</p>' +
+    '<label class="cookie-row"><span><b>Analytics cookies</b><small>Google Analytics · _ga, _ga_* · Microsoft Clarity · _clck, _clsk</small></span>' +
     '<input type="checkbox" role="switch" id="cookieGa"></label>' +
     '<p class="cookie-fine">No other cookies are set. Your choice is remembered in this browser and can be changed here at any time.</p>' +
     '<div class="cookie-btns"><button class="btn" value="save">Save</button></div>' +
@@ -162,6 +164,7 @@
     const off = !box.checked;
     try { off ? localStorage.setItem('ga-consent', 'denied') : localStorage.removeItem('ga-consent'); } catch (e) {}
     if (typeof gtag === 'function') gtag('consent', 'update', { analytics_storage: off ? 'denied' : 'granted' });
+    if (off && typeof clarity === 'function') clarity('stop');
     if (off) clearCookies();
   });
   // a click on the backdrop closes without saving

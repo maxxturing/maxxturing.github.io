@@ -16,3 +16,23 @@
   gtag('config', 'G-3WC1D0EMKE', { allow_google_signals: false, allow_ad_personalization_signals: false });
 </script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-3WC1D0EMKE"></script>
+<!-- Microsoft Clarity — session recordings, for every visitor. Each session is
+     tagged "timezone" with the device's time zone (e.g. Australia/Sydney), a
+     second way to find Australian visits beside Clarity's own Country filter.
+     The same "Cookie settings" switch turns it off: it reads gaOff above, and
+     Clarity also follows the analytics_storage consent that gtag sets.
+     Empty ID = off. -->
+<script>
+  (function () {
+    var CLARITY_ID = 'zn25fupbhp';
+    if (!CLARITY_ID || gaOff) return;
+    window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+    var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    if (tz) window.clarity('set', 'timezone', tz);
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.clarity.ms/tag/' + CLARITY_ID;
+    document.head.appendChild(s);
+  })();
+</script>

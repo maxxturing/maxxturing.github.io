@@ -322,30 +322,40 @@
      async, so it never blocks the first paint.
      Visitors can switch it off in the footer's "Cookie settings" dialog
      (site.js), which stores "ga-consent" = "denied". Advertising storage and
-     Google signals stay off. -->
+     Google signals stay off.
+     Only the live site is counted: on any other host (a local preview on
+     127.0.0.1 or localhost) neither Google's nor Clarity's script loads.
+     gtag() stays defined there, so site.js can still call it. -->
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   var gaOff = false;
   try { gaOff = localStorage.getItem('ga-consent') === 'denied'; } catch (e) {}
+  var gaLive = location.hostname === 'maxxturing.com';
   gtag('consent', 'default', {
     analytics_storage: gaOff ? 'denied' : 'granted',
     ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'
   });
   gtag('js', new Date());
   gtag('config', 'G-3WC1D0EMKE', { allow_google_signals: false, allow_ad_personalization_signals: false });
+  if (gaLive) {
+    var gaTag = document.createElement('script');
+    gaTag.async = true;
+    gaTag.src = 'https://www.googletagmanager.com/gtag/js?id=G-3WC1D0EMKE';
+    document.head.appendChild(gaTag);
+  }
 </script>
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-3WC1D0EMKE"></script>
 <!-- Microsoft Clarity — session recordings, for every visitor. Each session is
      tagged "timezone" with the device's time zone (e.g. Australia/Sydney), a
      second way to find Australian visits beside Clarity's own Country filter.
      The same "Cookie settings" switch turns it off: it reads gaOff above, and
      Clarity also follows the analytics_storage consent that gtag sets.
+     Like gtag.js, it loads only on the live site (gaLive above).
      Empty ID = off. -->
 <script>
   (function () {
     var CLARITY_ID = 'zn25fupbhp';
-    if (!CLARITY_ID || gaOff) return;
+    if (!CLARITY_ID || gaOff || !gaLive) return;
     window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
     var tz = '';
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}

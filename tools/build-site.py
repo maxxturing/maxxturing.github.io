@@ -3,7 +3,8 @@
 
 This replaces Jekyll. Jekyll never did anything here except emit sitemap.xml
 and withhold a handful of source files from the output — every other file it
-copied byte for byte — so those two jobs are all this has to reproduce.
+copied byte for byte — so those two jobs are all this has to reproduce. It also
+stages a redirect page at each address the old Jekyll blog used (REDIRECTS).
 
 What gets published is decided by `git ls-files` minus NOPUBLISH below, so only
 committed files ever ship: a stray scratch file in the working tree cannot leak
@@ -50,6 +51,56 @@ NOPUBLISH = re.compile(
 # jekyll-sitemap emitted, and are left out now. Leaving a URL out of the
 # sitemap does not hide it; anything linked from a page can still be found.
 SITEMAP_SKIP = {"meet-maxx/index.html", "404.html"}
+
+# Addresses from the old Jekyll site that Google still sent people to in
+# December 2026, when every one of them was a 404. The posts are gone (they are
+# not in this repo's history), so each address is staged as a tiny page that
+# sends the visitor straight on, the way jekyll-redirect-from did. Google treats
+# an instant meta refresh as a permanent redirect. A key is the served path:
+# "blog/x" is written as blog/x.html, which Pages serves at /blog/x; a key
+# ending in "/" is written as its index.html, and Pages sends the slashless
+# form there. These pages exist only in the staged site, never in the sitemap.
+REDIRECTS = {
+    "blog/": "/",
+    "blog/welcome-to-the-blog": "/",
+    "blog/how-to-pick-your-founding-team": "/",
+    "blog/how-to-make-a-quick-landing-page": "/",
+    "blog/how-to-edit-your-github-hosted-jekyll-blog": "/",
+    "blog/team-activities": "/",
+    "blog/the-purchase-funnel": "/",
+    "blog/financial-modelling": "/",
+    "blog/what-is-SQL": "/",
+    "labs-of-the-future/": "/",
+}
+
+REDIRECT_PAGE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="robots" content="noindex" />
+<meta http-equiv="refresh" content="0; url={url}" />
+<link rel="canonical" href="{url}" />
+<style>html{{background:#120E0A;color:#FBEFE4;color-scheme:dark}}</style>
+<title>Moved · Maxx Turing</title>
+<script>location.replace("{url}");</script>
+</head>
+<body>
+<p>This page has moved to <a href="{url}">{url}</a>.</p>
+</body>
+</html>
+"""
+
+
+def write_redirects(out, published, base):
+    for old, new in REDIRECTS.items():
+        rel = old + "index.html" if old.endswith("/") else old + ".html"
+        # A redirect must never replace a real page.
+        if rel in published:
+            sys.exit(f"redirect {old!r} would overwrite the published {rel}")
+        dst = out / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_text(REDIRECT_PAGE.format(url=base + new))
+    return len(REDIRECTS)
 
 
 def tracked_files():
@@ -158,6 +209,7 @@ def main():
     n_ver = version_assets(out, published)
 
     base = site_url()
+    n_red = write_redirects(out, published, base)
     xml, n = build_sitemap(published, base)
     (out / "sitemap.xml").write_text(xml)
 
@@ -170,6 +222,7 @@ def main():
           f"({held} held back)")
     print(f"sitemap.xml: {n} urls, base {base}")
     print(f"versioned {n_ver} site.css/site.js references")
+    print(f"redirect pages: {n_red}")
 
 
 if __name__ == "__main__":

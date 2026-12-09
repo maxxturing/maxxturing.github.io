@@ -6,7 +6,8 @@ Guidance for Claude Code when working in this repo.
 
 Personal site for Maxx Turing — hand-written static HTML on GitHub Pages, custom
 domain `maxxturing.com`. There is no site generator: `tools/build-site.py` copies
-the publishable files and writes `sitemap.xml`, and `.github/workflows/deploy.yml`
+the publishable files, writes `sitemap.xml` and stages redirect pages for the old
+blog's addresses (its `REDIRECTS` list), and `.github/workflows/deploy.yml`
 runs it on every push to `main`. Almost everything lives in `index.html` (markup +
 inline JS) and `site.css`. See `README.md` for local preview setup.
 

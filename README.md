@@ -4,8 +4,8 @@ Personal site for Maxx Turing — hand-written static HTML, hosted on GitHub Pag
 (custom domain `maxxturing.com` via the `CNAME` file).
 
 There is no site generator. Every page is plain HTML with no front matter and no
-template language; `tools/build-site.py` just copies the publishable files and
-writes `sitemap.xml`. `.github/workflows/deploy.yml` runs it on every push to
+template language; `tools/build-site.py` just copies the publishable files,
+writes `sitemap.xml` and adds redirect pages for the old blog's addresses. `.github/workflows/deploy.yml` runs it on every push to
 `main` and deploys the result.
 
 ## Local setup
@@ -29,7 +29,10 @@ python3 tools/build-site.py     # stages into _site/ (git-ignored)
 It publishes the files `git ls-files` reports, minus the `NOPUBLISH` list at the
 top of the script, so **only committed files are ever published** — an untracked
 scratch file in your working tree cannot leak into a deploy. It also writes
-`sitemap.xml`, taking the domain from `CNAME`.
+`sitemap.xml`, taking the domain from `CNAME`, and a small redirect page for
+each old Jekyll-blog address in its `REDIRECTS` list (`/blog/…`,
+`/labs-of-the-future/`), which send visitors to the home page. Those pages exist
+only in `_site/`, so a local preview of the repo root still shows them as 404s.
 
 ## Checks
 
@@ -93,7 +96,8 @@ chmod +x .git/hooks/pre-commit
 
 ## Tech notes
 
-- **Build:** `tools/build-site.py` — a file copy plus `sitemap.xml`. The site
+- **Build:** `tools/build-site.py` — a file copy plus `sitemap.xml` (and the
+  redirect pages, added in December 2026). The site
   previously ran on Jekyll, which did only those two things here; it was dropped
   because it required a Ruby toolchain, and GitHub Pages built with a different
   Jekyll major version than a local `bundle exec` did.

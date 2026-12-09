@@ -64,8 +64,19 @@
 <!-- /@partial:analytics -->
 </head>
 <body>
-<iframe src="https://calendly.com/maxxturing" title="Book a call with Maxx Turing" style="position:fixed; top:0; left:0; bottom:0; right:0; width:100%; height:100%; border:none; margin:0; padding:0; overflow:hidden; z-index:999999;">
+<iframe src="https://calendly.com/maxxturing?embed_domain=maxxturing.com&amp;embed_type=Inline" title="Book a call with Maxx Turing" style="position:fixed; top:0; left:0; bottom:0; right:0; width:100%; height:100%; border:none; margin:0; padding:0; overflow:hidden; z-index:999999;">
   Your browser doesn't support iframes
 </iframe>
+<script>
+  // Calendly tells the page what happens in its frame, but only when the frame
+  // says it is embedded: that is what embed_domain and embed_type above do, as
+  // Calendly's own widget.js would add them. A finished booking is counted in
+  // GA, where call_booked is a key event, and tagged in Clarity.
+  window.addEventListener('message', function (e) {
+    if (e.origin !== 'https://calendly.com' || !e.data || e.data.event !== 'calendly.event_scheduled') return;
+    gtag('event', 'call_booked');
+    if (typeof clarity === 'function') clarity('event', 'call_booked');
+  });
+</script>
 </body>
 </html>

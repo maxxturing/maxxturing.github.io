@@ -108,6 +108,10 @@
       });
       const data = await res.json();
       if (data.success) {
+        // Counted in GA, where contact_form_sent is a key event, and tagged in
+        // Clarity so the recordings of people who got in touch are easy to find.
+        if (typeof gtag === 'function') gtag('event', 'contact_form_sent');
+        if (typeof clarity === 'function') clarity('event', 'contact_form_sent');
         showNote(SENT, true);
         form.querySelectorAll('input,textarea').forEach(i => { if (i.type !== 'hidden' && i.type !== 'checkbox') i.value = ''; });
         btn.textContent = 'Sent \u2713';

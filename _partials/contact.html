@@ -15,7 +15,10 @@
           <a href="https://maxxturing.com/cv/" target="_blank" rel="noopener"><span class="lk"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h5"/></svg></span><span>View CV</span></span><span class="arr">↗</span></a>
         </div>
       </div>
-      <form class="form reveal-up" data-delay="1" id="contactForm">
+      <!-- site.js sends this in the background. The action and method are for when
+           it hasn't loaded: without them the message never arrives, and ends up in
+           the page's address instead. -->
+      <form class="form reveal-up" data-delay="1" id="contactForm" action="https://api.web3forms.com/submit" method="post">
         <input type="hidden" name="access_key" value="d2052b64-feed-4b76-af5b-56f8c2093966" />
         <input type="hidden" name="subject" value="New message from maxxturing.com" />
         <input type="checkbox" name="botcheck" style="display:none;" tabindex="-1" autocomplete="off" />

@@ -93,6 +93,7 @@ h1,h2,h3{font-weight:600;letter-spacing:-0.03em;line-height:1.02;margin:0;}
   padding:14px 26px;border-radius:9px;background:var(--orange);color:#120E0A;border:1px solid var(--orange);
   transition:transform .15s, box-shadow .2s, background .2s;cursor:pointer;}
 .btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px -10px rgba(255,138,51,.6);}
+.btn[aria-disabled="true"]{opacity:.6;cursor:default;transform:none;box-shadow:none;}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line2);}
 .btn.ghost:hover{border-color:var(--orange);box-shadow:none;}
 /* the timeline prompt under the Beyond work gallery */

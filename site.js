@@ -42,8 +42,12 @@
   // contact form → Web3Forms
   const contactForm = document.getElementById('contactForm');
   if (!contactForm) return;
+  let sending = false;
   contactForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    // One message at a time: a second click, or Enter in a field, while one is
+    // on its way would send it again.
+    if (sending) return;
     const form = e.target;
     const note = document.getElementById('formNote');
     const btn = form.querySelector('button[type=submit]');
@@ -99,6 +103,10 @@
       flight.finished.then(() => { cancelAnimationFrame(raf); plane.remove(); });
     };
 
+    // aria-disabled, not disabled, which would take keyboard focus off the button
+    sending = true;
+    btn.setAttribute('aria-disabled', 'true');
+    note.hidden = true;   // clears the error from an earlier try
     btn.textContent = 'Sending…';
     try {
       const res = await fetch('https://api.web3forms.com/submit', {
@@ -123,6 +131,9 @@
     } catch (err) {
       showNote(FAILED, false);
       btn.textContent = 'Send message';
+    } finally {
+      sending = false;
+      btn.removeAttribute('aria-disabled');
     }
   });
 })();

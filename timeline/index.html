@@ -595,6 +595,15 @@ const DATA = [
 const itemsEl = document.getElementById('items');
 // Each entry's address is its short title as a slug: /timeline/#won-the-nef-ceo-s-award
 const slug = t => t.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// An entry's photos and Instagram posts wait for it to open: their src sits in
+// data-src until setOpen calls loadMedia. loading="lazy" can't do this alone,
+// because a collapsed panel has no height, so the browser counts everything
+// inside it as on screen and fetches the lot as the reader scrolls past.
+const holdMedia = html => html.replace(/(<(?:img|iframe)\b[^>]*?)\ssrc=/g, '$1 data-src=');
+const loadMedia = box => box.querySelectorAll('img[data-src], iframe[data-src]').forEach(m => {
+  m.src = m.dataset.src;
+  m.removeAttribute('data-src');
+});
 let prevYear = null;
 DATA.forEach((e, i) => {
   // a marker on the spine wherever the year changes
@@ -634,7 +643,7 @@ DATA.forEach((e, i) => {
         </button>
       </h3>
       <div class="tl-collapse tl-summary"><div><p>${e.sb}</p></div></div>
-      <div class="tl-collapse tl-full" id="tl-panel-${i}"><div><div class="tl-rich">${e.b}</div></div></div>
+      <div class="tl-collapse tl-full" id="tl-panel-${i}"><div><div class="tl-rich">${holdMedia(e.b)}</div></div></div>
     </div>`;
   const card = el.querySelector('.tl-card');
   // The header button is the real control: keyboards reach it, and it is the
@@ -649,6 +658,7 @@ DATA.forEach((e, i) => {
     // the address bar always names the entry last opened, ready to share
     if (open) {
       history.replaceState(null, '', '#' + el.id);
+      loadMedia(card);
       card.querySelectorAll('.tl-map-load').forEach(loadMap);
     }
     else if (location.hash === '#' + el.id) history.replaceState(null, '', location.pathname + location.search);

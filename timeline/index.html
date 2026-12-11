@@ -705,11 +705,20 @@ function syncYears() {
   yearsEl.querySelectorAll('button').forEach(b => { b.hidden = document.getElementById('y' + b.dataset.y).hidden; });
 }
 
+// The entry the address names, or null. A garbled address (a stray % makes
+// decodeURIComponent throw) names no entry; uncaught, that error stopped the rest
+// of this script and left the page with no entries showing.
+function hashItem() {
+  let id;
+  try { id = decodeURIComponent(location.hash.slice(1)); } catch { return null; }
+  const it = id && document.getElementById(id);
+  return it && it.classList.contains('tl-item') ? it : null;
+}
+
 // Arriving at /timeline/#entry (or following one) opens it and brings it into view.
 function openFromHash() {
-  const id = decodeURIComponent(location.hash.slice(1));
-  const it = id && document.getElementById(id);
-  if (!it || !it.classList.contains('tl-item')) return;
+  const it = hashItem();
+  if (!it) return;
   it.classList.add('in');
   if (!it.querySelector('.tl-card').classList.contains('open')) it.open();
   setTimeout(() => it.scrollIntoView({block: 'start'}), 60);
@@ -799,10 +808,10 @@ function applyFilter() {
 // ?cat= was the name until 29 November 2026; links already shared with it still
 // work, and applyFilter below rewrites the address to ?category=.
 const qs = new URLSearchParams(location.search);
-(qs.get('category') || qs.get('cat') || '').split(',').forEach(c => { if (CATS[c]) picked.add(c); });
+(qs.get('category') || qs.get('cat') || '').split(',').forEach(c => { if (Object.hasOwn(CATS, c)) picked.add(c); });
 if (picked.size) {
-  const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-  if (target && target.classList.contains('tl-item') && !target.dataset.cats.split(' ').some(c => picked.has(c))) picked.clear();
+  const target = hashItem();
+  if (target && !target.dataset.cats.split(' ').some(c => picked.has(c))) picked.clear();
 }
 applyFilter();
 

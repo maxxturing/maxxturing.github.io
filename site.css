@@ -98,6 +98,8 @@ h1,h2,h3{font-weight:600;letter-spacing:-0.03em;line-height:1.02;margin:0;}
 .btn.ghost:hover{border-color:var(--orange);box-shadow:none;}
 /* the timeline prompt under the Beyond work gallery */
 .beyond-more{margin:44px 0 0;text-align:center;}
+/* the button's label is wider than a 320px phone: let it wrap there */
+.beyond-more .btn{white-space:normal;max-width:100%;justify-content:center;text-align:center;}
 
 /* ---------- section scaffolding ---------- */
 .section{padding:110px 0;position:relative;}
@@ -151,6 +153,14 @@ h1,h2,h3{font-weight:600;letter-spacing:-0.03em;line-height:1.02;margin:0;}
   letter-spacing:.18em;text-transform:uppercase;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:8px;}
 .hero-scroll .line{width:1px;height:34px;background:linear-gradient(var(--orange),transparent);animation:scrolldot 1.8s infinite;}
 @keyframes scrolldot{0%{transform:scaleY(0);transform-origin:top;}40%{transform:scaleY(1);transform-origin:top;}60%{transform:scaleY(1);transform-origin:bottom;}100%{transform:scaleY(0);transform-origin:bottom;}}
+/* less motion for visitors who ask for it: in-page links jump, the hand
+   doesn't wave, the scroll cue stands still and sections fade without rising
+   (after the rules it overrides) */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto;}
+  .hero-greet .wave,.hero-scroll .line{animation:none;}
+  .reveal-up{transform:none;}
+}
 
 /* ============================================================
    WHAT I DO NOW
@@ -194,6 +204,10 @@ h1,h2,h3{font-weight:600;letter-spacing:-0.03em;line-height:1.02;margin:0;}
 .cred-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.3,.7,.2,1),opacity .3s;opacity:0;}
 .cred-panel.open{grid-template-rows:1fr;opacity:1;}
 .cred-panel>div{overflow:hidden;min-height:0;}
+/* a closed panel is invisible but would still be read out by a screen reader:
+   visibility removes it, once the closing animation has finished */
+.cred-panel>div{visibility:hidden;transition:visibility 0s linear .4s;}
+.cred-panel.open>div{visibility:visible;transition-delay:0s;}
 .cred-panel p{margin:0;padding:2px 4px 20px;color:var(--ink2);font-size:15px;line-height:1.62;max-width:64ch;}
 .cred-panel p b{color:var(--ink);font-weight:600;}
 
@@ -365,7 +379,17 @@ h1,h2,h3{font-weight:600;letter-spacing:-0.03em;line-height:1.02;margin:0;}
    in index.html adds .ld), so the lazy-loaded rest wait for their turn */
 .sp-stage img:not(.on):not(.ld){display:none;}
 .sp-stage::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(18,14,10,.7));pointer-events:none;}
-.sp-cap{position:absolute;left:16px;bottom:14px;z-index:2;font-family:var(--mono);font-size:11.5px;letter-spacing:.03em;color:rgba(255,255,255,.92);}
+.sp-cap{position:absolute;left:16px;right:56px;bottom:14px;z-index:2;font-family:var(--mono);font-size:11.5px;letter-spacing:.03em;color:rgba(255,255,255,.92);}
+/* the pause button initRotator adds to each stage */
+.sp-pause{position:absolute;right:12px;bottom:9px;z-index:2;width:32px;height:32px;display:flex;align-items:center;justify-content:center;
+  padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(18,14,10,.55);color:rgba(255,255,255,.92);
+  cursor:pointer;transition:background .2s,border-color .2s;}
+.sp-pause:hover{background:rgba(18,14,10,.8);border-color:var(--orange);}
+.sp-pause:focus-visible{outline:2px solid var(--orange);outline-offset:2px;}
+.sp-pause[hidden]{display:none;}
+.sp-pause svg{width:12px;height:12px;fill:currentColor;}
+.sp-pause .i-play,.sp-pause[aria-pressed="true"] .i-pause{display:none;}
+.sp-pause[aria-pressed="true"] .i-play{display:inline;}
 .sp-thumbs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-top:12px;}
 .sp-thumb{width:100%;height:52px;border-radius:9px;overflow:hidden;border:1px solid var(--line);cursor:pointer;padding:0;background:none;
   opacity:.5;transition:opacity .2s,border-color .2s,transform .2s;}

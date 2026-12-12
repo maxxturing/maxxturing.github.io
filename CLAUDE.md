@@ -64,7 +64,12 @@ are recorded nowhere else.
   must equal `HOVER` in the page script, and `--d` on `.deal-print.p1`–`p4`
   must equal `SHOT_AT` + n × `BURST`.
 - **Accessibility baseline.** axe-core (WCAG 2.2 A/AA) passed on the home page,
-  the timeline and the 404 on 29 November, at desktop and phone width.
+  the timeline and the 404 on 29 November, at desktop and phone width, and on
+  the home page and timeline again on 11 December, after the home page's
+  accordion got `aria-expanded` and hid its closed panels the way the
+  timeline does, each slideshow got a pause button and thumbnails named after
+  their photo, the Instagram embeds got titles, and reduced motion started
+  turning off smooth scrolling, the wave and the scroll cue.
   `--muted2` (`#928270`) is the lowest grey that clears 4.5:1 on every panel
   shade, so don't darken it. The home page's `</main>` sits *after* the
   contact partial's end marker; inside the markers it makes

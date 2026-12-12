@@ -57,7 +57,58 @@
   @keyframes tumble{to{transform:rotate(360deg)}}
   @media(max-width:600px){.lost-drift{top:9%;right:9%;width:40px;height:40px;}}
   @media(prefers-reduced-motion:reduce){.lost i,.lost-drift,.lost-rocket{animation:none;}}
+  .nf .ga-note{margin:40px 0 0;font-family:var(--mono);font-size:12px;line-height:1.7;color:var(--muted2);}
 </style>
+<!-- @partial:analytics -->
+<!-- Google tag (gtag.js) — GA4 property "maxxturing.com".
+     async, so it never blocks the first paint.
+     Visitors can switch it off in the footer's "Cookie settings" dialog
+     (site.js), which stores "ga-consent" = "denied". Advertising storage and
+     Google signals stay off.
+     Only the live site is counted: on any other host (a local preview on
+     127.0.0.1 or localhost) neither Google's nor Clarity's script loads.
+     gtag() stays defined there, so site.js can still call it. -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  var gaOff = false;
+  try { gaOff = localStorage.getItem('ga-consent') === 'denied'; } catch (e) {}
+  var gaLive = location.hostname === 'maxxturing.com';
+  gtag('consent', 'default', {
+    analytics_storage: gaOff ? 'denied' : 'granted',
+    ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'
+  });
+  gtag('js', new Date());
+  gtag('config', 'G-3WC1D0EMKE', { allow_google_signals: false, allow_ad_personalization_signals: false });
+  if (gaLive) {
+    var gaTag = document.createElement('script');
+    gaTag.async = true;
+    gaTag.src = 'https://www.googletagmanager.com/gtag/js?id=G-3WC1D0EMKE';
+    document.head.appendChild(gaTag);
+  }
+</script>
+<!-- Microsoft Clarity — session recordings, for every visitor. Each session is
+     tagged "timezone" with the device's time zone (e.g. Australia/Sydney), a
+     second way to find Australian visits beside Clarity's own Country filter.
+     The same "Cookie settings" switch turns it off: it reads gaOff above, and
+     Clarity also follows the analytics_storage consent that gtag sets.
+     Like gtag.js, it loads only on the live site (gaLive above).
+     Empty ID = off. -->
+<script>
+  (function () {
+    var CLARITY_ID = 'zn25fupbhp';
+    if (!CLARITY_ID || gaOff || !gaLive) return;
+    window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+    var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    if (tz) window.clarity('set', 'timezone', tz);
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.clarity.ms/tag/' + CLARITY_ID;
+    document.head.appendChild(s);
+  })();
+</script>
+<!-- /@partial:analytics -->
 </head>
 <body>
 <nav class="nav scrolled" id="nav">
@@ -72,6 +123,7 @@
     <a class="btn" href="/">Back to the launch pad</a>
     <a class="btn ghost" href="/timeline/">View the journey →</a>
   </div>
+  <p class="ga-note">This site uses Google Analytics and Microsoft Clarity cookies to count and record visits, including to pages that don't exist. <button type="button" class="ga-opt" id="gaOpt" aria-haspopup="dialog">Cookie settings</button> · <a class="ga-opt" href="/privacy/">Privacy</a></p>
 </main>
 <script src="/site.js" defer></script>
 </body>

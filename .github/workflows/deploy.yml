@@ -9,10 +9,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Each job gets only what it needs: building reads the repo (and the Pages
+# settings, for configure-pages); only the deploy job may publish.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # Never let two deploys race. Queue rather than cancel: a cancelled deploy can
 # leave Pages serving a half-published artifact.
@@ -23,14 +23,17 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # build-site.py reads each file's last commit date for <lastmod>,
           # which needs real history, not a depth-1 checkout.
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
 
@@ -44,6 +47,7 @@ jobs:
         run: >-
           npx --yes htmlhint@1.9.2
           index.html timeline/index.html cv/index.html meet-maxx/index.html
+          privacy/index.html 404.html
 
       - name: Stage site
         run: python3 tools/build-site.py --out _site
@@ -62,17 +66,20 @@ jobs:
           done
           echo "artifact OK — $(find _site -type f | wc -l | tr -d ' ') files"
 
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

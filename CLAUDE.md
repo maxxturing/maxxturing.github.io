@@ -146,19 +146,21 @@ blocks is page-specific and belongs where it is.
 old stylesheet. Leave the tags in the pages bare — there is nothing to bump by
 hand — and if another shared file needs the same, add it to `VERSIONED`.
 
-**Do not add `width`/`height` to the images that lack them.** It looks like an
-easy win — 74 of `index.html`'s 76 `<img>` carry no intrinsic dimensions — and
-it would buy nothing. Every one of the 74 sits in a container that reserves its
-box first: `.sp-stage` is `aspect-ratio:3/2` with the images
-`position:absolute;inset:0`, `.sp-thumb` is a fixed `height:52px`, `.gal .duo`
-fills a grid cell whose rows are a fixed height worked out from the gallery width,
-`.cred-photo` has `min-height`/`aspect-ratio`, and the hero, the `.band` photo
+**Do not add `width`/`height` to the images that lack them, with one
+exception.** It looks like an easy win (92 of `index.html`'s 98 `<img>` carry
+no intrinsic dimensions) and it would buy nothing. Each of the 92 sits in a
+container that reserves its box first: `.sp-stage` is `aspect-ratio:3/2` with
+the images `position:absolute;inset:0`, `.sp-thumb` is a fixed `height:52px`,
+`.gal .duo` fills a grid cell whose rows are a fixed height worked out from the
+gallery width, `.quote-ph` is a fixed 48px, and the hero, the `.band` photo
 and the reveal overlays (`.shot-print`, `.macro-glass`, the kangaroo tile's
-`.deal-print`s) are all absolutely
-positioned — out of flow, so they cannot shift anything. Layout shift needs the
-*intrinsic* size to influence layout and here it never does.
-`timeline/index.html` is 71 of 71 already, so there is nothing to do there
-either.
+`.deal-print`s) are all absolutely positioned: out of flow, so they cannot
+shift anything. The exception is the interview photo in `.cred-photo`: on a
+desktop that figure takes its height from the photo (up to its 560px
+`max-height`), so the page grew 93px when it loaded until it got `width` and
+`height` on 11 December 2026. To check, load the page with images blocked and
+compare where the headings sit with a normal load; nothing should move.
+`timeline/index.html` has dimensions on all 106 of its images.
 
 **Collapsed timeline panels must stay `visibility:hidden`.** A `.tl-collapse`
 at `grid-template-rows:0fr` is invisible but still in the accessibility tree,

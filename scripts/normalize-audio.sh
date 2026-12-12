@@ -4,8 +4,10 @@
 # Video is stream-copied, so the picture is bit-for-bit untouched.
 set -euo pipefail
 
-DIR="/Users/maxxwell/GitHub/maxxturing.github.io/assets/video"
-OUT="/Users/maxxwell/GitHub/maxxturing.github.io/assets/video-normalised"
+# Paths are relative to the repo, so it runs from any checkout and any folder.
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+DIR="$ROOT/assets/video"
+OUT="$ROOT/assets/video-normalised"
 I=-18; TP=-1.5; LRA=11
 
 mkdir -p "$OUT"

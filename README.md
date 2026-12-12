@@ -41,17 +41,21 @@ deploy. Run them yourself before pushing:
 
 ```bash
 python3 tools/sync-partials.py --check   # pages match _partials/
-npx htmlhint@1.9.2 index.html timeline/index.html cv/index.html meet-maxx/index.html
+npx htmlhint@1.9.2 index.html timeline/index.html cv/index.html meet-maxx/index.html privacy/index.html 404.html
+python3 tools/make-image-sizes.py --check  # every srcset copy exists
 ```
 
 The workflow additionally asserts that the built artifact contains `CNAME` (a
 missing one silently drops the custom domain) and that no source file — `CLAUDE.md`,
-`_partials/`, `tools/`, `scripts/` — reached the published site.
+`_partials/`, `tools/`, `scripts/` — reached the published site, and
+`build-site.py` stops if a `srcset` names a smaller copy of a photo that isn't
+committed.
 
 ## Shared blocks (`_partials/`)
 
-Every page here — `index.html`, `timeline/index.html`, `cv/index.html` and
-`meet-maxx/index.html` — is hand-written static HTML served as-is. There is no
+Every page here (`index.html`, `timeline/index.html`, `cv/index.html`,
+`meet-maxx/index.html`, `privacy/index.html` and `404.html`) is hand-written
+static HTML served as-is. There is no
 template language, so a page cannot `include` anything. Blocks that appear on
 more than one page live in `_partials/` instead, and each page marks the region
 it borrows:
@@ -63,8 +67,8 @@ it borrows:
 ```
 
 Current partials are `contact.html` (the contact section, on the two long pages)
-and `analytics.html` (the GA4 tag, plus the Microsoft Clarity recorder, on all
-four — so each ID has one home). Which pages get rewritten is the `TARGETS` list in the script; a page
+and `analytics.html` (the GA4 tag, plus the Microsoft Clarity recorder, on every
+page, so each ID has one home). Which pages get rewritten is the `TARGETS` list in the script; a page
 without the markers is left alone either way.
 
 Edit the file in `_partials/`, then rewrite the pages that borrow it:
@@ -107,18 +111,22 @@ chmod +x .git/hooks/pre-commit
   block in `timeline/index.html` for the timeline's own layout. No framework,
   no build step.
 - **Scripts:** `site.js` at the repo root — beside `site.css` — holds what the
-  two long pages share: the mobile menu and the contact form. Both load it with
+  pages share: the mobile menu, the contact form and the cookie settings
+  dialog. The home page, the timeline, the privacy page and the 404 load it with
   `<script src="/site.js" defer></script>`. Everything page-specific stays in an
   inline `<script>` at the foot of each page. `cv/` and `meet-maxx/` are bare
   iframe wrappers and load neither. No jQuery, no bundler.
 - **Images:** capped at 2000px on the long edge (2600px for the hero) and lazy
   below the fold. Please resize before committing a camera original — the pages
-  once shipped 70MB of them.
+  once shipped 70MB of them. The home page's photos also have smaller copies in
+  `assets/img/sizes/`, made by `tools/make-image-sizes.py` from the pages'
+  `srcset`s, so phones download less.
 
 ### What lives under `assets/`
 
-`img/`, `video/` and `docs/` — all three are referenced by the pages, and
-that is the whole of it, with two deliberate exceptions.
+`img/` (with the smaller copies in `img/sizes/`), `video/`, `docs/` and
+`fonts/`: all four are referenced by the pages, and that is the whole of it,
+with two deliberate exceptions.
 
 **`avatar-256px.png` is used by the email signature, not by any page.** The
 root-level avatar is hotlinked from Maxx's Gmail signature, so every
@@ -132,8 +140,9 @@ of the wordmark in the repo — every favicon and app icon is a rasterised
 PNG/ICO — so it is kept as the source to regenerate those from. Don't delete it
 as an unreferenced file. The old theme's `css/` (with its SCSS), `scripts/`
 (jQuery, Modernizr, wow.js, instafeed) and `fonts/` (Font Awesome) are gone;
-the site loads no icon font and pulls its typefaces from Google Fonts via an
-`@import` at the top of `site.css`.
+the site loads no icon font. Its two typefaces, Space Grotesk and JetBrains
+Mono, are self-hosted in `assets/fonts/` and declared with `@font-face` at the
+top of `site.css`, so no page contacts Google Fonts.
 
 ## Reference
 

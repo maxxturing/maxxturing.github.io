@@ -361,6 +361,9 @@ h1,h2,h3{font-weight:600;letter-spacing:-0.03em;line-height:1.02;margin:0;}
 .sp-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease;
   filter:grayscale(.5) sepia(.5) saturate(1.5) hue-rotate(-10deg) contrast(1.05) brightness(.95);}
 .sp-stage img.on{opacity:1;}
+/* only the photo on show and its neighbours in time are displayed (initRotator
+   in index.html adds .ld), so the lazy-loaded rest wait for their turn */
+.sp-stage img:not(.on):not(.ld){display:none;}
 .sp-stage::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(18,14,10,.7));pointer-events:none;}
 .sp-cap{position:absolute;left:16px;bottom:14px;z-index:2;font-family:var(--mono);font-size:11.5px;letter-spacing:.03em;color:rgba(255,255,255,.92);}
 .sp-thumbs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-top:12px;}

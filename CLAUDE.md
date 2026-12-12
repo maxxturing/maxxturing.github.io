@@ -37,8 +37,12 @@ are recorded nowhere else.
   untouched JPEG is the fallback and the image in the JSON-LD.
 - **Smaller copies of photos.** The home page's slideshows, gallery, case
   photos, kangaroo and safari prints and the hero carry a `srcset`, so a phone
-  downloads a copy sized for it rather than the original (scrolled to the
-  end on a phone, about 10 MB became about 6; on a desktop, about 4). The copies live in
+  downloads a copy sized for it rather than the original. The slideshows
+  (`initRotator`) also display only the photo on show, the one fading out
+  and the one due next; `site.css` sets the rest to `display:none`, which is
+  what stops their `loading="lazy"` fetching every slide at once, so keep
+  that rule. Together, scrolling to the end on a phone went from about 10 MB
+  to about 4.4, and on a desktop to about 2.6. The copies live in
   `assets/img/sizes/` as `<name>-<width>.jpg`, and the pages are the only list
   of them: add a `srcset` and a `sizes` to an `<img>`, then run
   `python3 tools/make-image-sizes.py`, which makes whatever is missing, and

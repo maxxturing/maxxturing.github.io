@@ -1366,13 +1366,16 @@
   });
 
   // Rotating photo stages: speaking and communities (with thumbnails) and the
-  // two case studies (without). Each moves on by itself every `every` ms, but
+  // three case studies (without). Each moves on by itself every `every` ms, but
   // holds still while a mouse is over it or its thumbnails, or keyboard focus
   // is on a thumbnail, so nothing changes under someone reading a caption or
   // aiming at a thumbnail; and it never moves by itself for visitors who ask
   // for reduced motion (a thumbnail still switches the photo). Keyboard focus
   // counts only when :focus-visible, since Chrome focuses a clicked button
   // and Safari does not, and a click should not stop the stage for good.
+  // Only the photo on show, the one fading out and the one due next are
+  // displayed (.on, .ld); site.css hides the rest, so their loading="lazy"
+  // keeps them from downloading until their turn comes.
   const rotateCalm = matchMedia('(prefers-reduced-motion:reduce)');
   function initRotator(stageId, thumbsId, capId, every = 4500){
     const stage = document.getElementById(stageId);
@@ -1382,20 +1385,43 @@
     const thumbs = strip ? [...strip.querySelectorAll('.sp-thumb')] : [];
     const cap = document.getElementById(capId);
     const hold = new Set();
-    let i = 0, timer = 0;
-    function show(n){
-      i = n;
-      imgs.forEach((im,k)=>im.classList.toggle('on', k===n));
-      thumbs.forEach((t,k)=>t.classList.toggle('on', k===n));
-      if (cap) cap.textContent = imgs[n].dataset.cap;
+    let i = 0, timer = 0, tidy = 0;
+    const after = () => (i+1) % imgs.length;
+    // display a photo at opacity 0, laid out at once so that it fades in
+    function prime(k){
+      const im = imgs[k];
+      if (im.classList.contains('on') || im.classList.contains('ld')) return;
+      im.classList.add('ld');
+      void im.offsetWidth;
     }
-    function next(){ show((i+1)%imgs.length); }
+    function primeNext(){ if (timer) prime(after()); }
+    // a thumbnail waits for its photo, so the old one stays up meanwhile; the
+    // timer doesn't, so an offscreen stage turns without downloading anything
+    function show(n, wait){
+      i = n;
+      thumbs.forEach((t,k)=>t.classList.toggle('on', k===n));
+      const im = imgs[n];
+      prime(n);
+      const swap = () => {
+        if (i !== n) return;
+        imgs.forEach(x => { if (x.classList.contains('on')) x.classList.add('ld'); });
+        imgs.forEach((x,k)=>x.classList.toggle('on', k===n));
+        if (cap) cap.textContent = im.dataset.cap;
+        primeNext();
+        clearTimeout(tidy);
+        tidy = setTimeout(() => imgs.forEach((x,k) => x.classList.toggle('ld', k === i || (!!timer && k === after()))), 900);
+      };
+      if (!wait || (im.complete && im.naturalWidth)) swap();
+      else ['load','error'].forEach(ev => im.addEventListener(ev, swap, {once:true}));
+    }
+    function next(){ show(after()); }
     function stop(){ clearInterval(timer); timer = 0; }
     function start(){
       stop();
       if (!hold.size && !rotateCalm.matches && imgs.length > 1) timer = setInterval(next, every);
+      primeNext();
     }
-    thumbs.forEach((t,k)=>t.addEventListener('click', ()=>{ show(k); start(); }));
+    thumbs.forEach((t,k)=>t.addEventListener('click', ()=>{ show(k, true); start(); }));
     [stage, strip].forEach(el => {
       if (!el) return;
       el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { hold.add(el); stop(); } });

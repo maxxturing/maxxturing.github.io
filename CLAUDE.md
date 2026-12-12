@@ -51,6 +51,13 @@ are recorded nowhere else.
   width from 320 to 2560px, so re-measure if a layout changes. The lizard
   stays full size in both places, because the magnifier shows it at 4.6
   times.
+- **Printing and no JavaScript.** Sections that fade in on scroll
+  (`.reveal-up`) are hidden only under `html.js`, which an inline script in
+  the `<head>` of the home page and the timeline sets, so without JavaScript
+  they are simply there. A new page that uses `.reveal-up` needs that script
+  too, or its sections stay visible but never fade. `site.css` ends with print
+  rules (sections shown, the accordion open, the fixed nav printed once) and
+  the timeline has its own (closed entries print their one-line summary).
 - **Timeline icons.** To add one, take
   `@fortawesome/fontawesome-free@6.5.2/svgs/solid/<name>.svg` and add its
   `[viewBox width, path]` to `ICONS`.

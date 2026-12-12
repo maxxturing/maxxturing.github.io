@@ -6,6 +6,9 @@
 <meta name="theme-color" content="#120E0A" />
 <!-- painted before site.css arrives, so the first frame is never white -->
 <style>html{background:#120E0A;color-scheme:dark}</style>
+<!-- sections that fade in on scroll start hidden only when this has run, so
+     without JavaScript they are simply there (.js .reveal-up in site.css) -->
+<script>document.documentElement.classList.add('js')</script>
 <title>Maxx Turing · The Journey</title>
 <meta name="description" content="The journey so far: Maxx Turing's path from Bavaria to building companies in early-stage tech." />
 <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -316,6 +319,9 @@
     .tl-item .tl-dot{left:-47.5px;}
     .tl-end .tl-dot{left:-39px;}
   }
+  /* on paper a closed entry's story kept its full height as blank space, so a
+     printout shows each closed entry's one-line summary and each open one's story */
+  @media print{.tl-card:not(.open) .tl-full,.tl-card.open .tl-summary{display:none;}}
 </style>
 <!-- @partial:analytics -->
 <!-- Google tag (gtag.js) — GA4 property "maxxturing.com".

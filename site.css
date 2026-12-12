@@ -110,8 +110,10 @@ h1,h2,h3{font-weight:600;letter-spacing:-0.03em;line-height:1.02;margin:0;}
 .lead{font-size:clamp(18px,2vw,21px);color:var(--ink2);max-width:60ch;line-height:1.5;}
 
 /* ---------- reveal-on-scroll ---------- */
-.reveal-up{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);}
-.reveal-up.in{opacity:1;transform:none;}
+/* hidden only once the page's script has set .js on <html>, so the sections
+   are there without JavaScript; and always there on paper (print rules) */
+.js .reveal-up{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);}
+.js .reveal-up.in{opacity:1;transform:none;}
 [data-delay="1"]{transition-delay:.08s;}
 [data-delay="2"]{transition-delay:.16s;}
 [data-delay="3"]{transition-delay:.24s;}
@@ -159,7 +161,7 @@ h1,h2,h3{font-weight:600;letter-spacing:-0.03em;line-height:1.02;margin:0;}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto;}
   .hero-greet .wave,.hero-scroll .line{animation:none;}
-  .reveal-up{transform:none;}
+  .js .reveal-up{transform:none;}
 }
 
 /* ============================================================
@@ -850,3 +852,15 @@ button.gal-badge{appearance:none;-webkit-appearance:none;margin:0;cursor:pointer
 .cookie-row input:checked::after{transform:translateX(20px);}
 .cookie-row input:focus-visible{outline:2px solid var(--orange);outline-offset:3px;}
 .cookie-btns{display:flex;justify-content:flex-end;}
+
+/* ---------- print ----------
+   the sections that fade in on scroll print even if never scrolled to, and
+   the accordion prints open, since paper can't be clicked; the skip link and
+   the fixed nav would otherwise repeat on every page */
+@media print{
+  .js .reveal-up{opacity:1;transform:none;transition:none;}
+  .cred-panel{grid-template-rows:1fr;opacity:1;}
+  .cred-panel>div{visibility:visible;}
+  .skip{display:none;}
+  .nav{position:absolute;}
+}

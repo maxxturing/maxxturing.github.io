@@ -185,6 +185,33 @@ def version_assets(out, published):
     return count
 
 
+# A srcset names several files and each browser fetches only one, so a copy
+# that never shipped is a broken photo on some screens and fine on the one you
+# test with. Every file a staged page's srcset names must be in the artifact;
+# tools/make-image-sizes.py makes them, and they ship only once committed.
+SRCSET = re.compile(r'srcset="([^"]*)"')
+
+
+def check_srcsets(out, published):
+    missing = set()
+    for rel in published:
+        if not rel.endswith(".html"):
+            continue
+        page = out / rel
+        for srcset in SRCSET.findall(page.read_text()):
+            for cand in srcset.split(","):
+                url = cand.strip().split()[0]
+                if "://" in url:
+                    continue
+                target = (out / url.lstrip("/")) if url.startswith("/") else (page.parent / url)
+                if not target.resolve().is_file():
+                    missing.add(f"{rel}: {url}")
+    if missing:
+        sys.exit("srcset names files missing from the staged site "
+                 "(run tools/make-image-sizes.py, then commit them):\n  "
+                 + "\n  ".join(sorted(missing)))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="_site")
@@ -207,6 +234,7 @@ def main():
         sys.exit("CNAME missing from the staged site — the custom domain would break")
 
     n_ver = version_assets(out, published)
+    check_srcsets(out, published)
 
     base = site_url()
     n_red = write_redirects(out, published, base)

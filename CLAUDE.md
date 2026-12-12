@@ -35,6 +35,18 @@ are recorded nowhere else.
   `hero-portrait.webp` inside a `<picture>`. It was made with `cwebp` after
   converting to sRGB with `sips`, since `cwebp` drops the profile. The
   untouched JPEG is the fallback and the image in the JSON-LD.
+- **Smaller copies of photos.** The home page's slideshows, gallery, case
+  photos, kangaroo and safari prints and the hero carry a `srcset`, so a phone
+  downloads a copy sized for it rather than the original (scrolled to the
+  end on a phone, about 10 MB became about 6; on a desktop, about 4). The copies live in
+  `assets/img/sizes/` as `<name>-<width>.jpg`, and the pages are the only list
+  of them: add a `srcset` and a `sizes` to an `<img>`, then run
+  `python3 tools/make-image-sizes.py`, which makes whatever is missing, and
+  commit the copies. `build-site.py` fails the deploy if a `srcset` names a
+  file that isn't there. The `sizes` values come from measuring each group's
+  width from 320 to 2560px, so re-measure if a layout changes. The lizard
+  stays full size in both places, because the magnifier shows it at 4.6
+  times.
 - **Timeline icons.** To add one, take
   `@fortawesome/fontawesome-free@6.5.2/svgs/solid/<name>.svg` and add its
   `[viewBox width, path]` to `ICONS`.

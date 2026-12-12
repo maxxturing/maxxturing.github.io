@@ -32,6 +32,7 @@ TARGETS = [
     "timeline/index.html",
     "cv/index.html",
     "meet-maxx/index.html",
+    "privacy/index.html",
 ]
 
 

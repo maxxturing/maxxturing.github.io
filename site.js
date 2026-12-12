@@ -168,7 +168,8 @@
     '<p>It also records visits with <strong>Microsoft Clarity</strong>: clicks, scrolling and mouse movement, with anything typed into forms hidden. Microsoft processes that data.</p>' +
     '<label class="cookie-row"><span><b>Analytics cookies</b><small>Google Analytics · _ga, _ga_* · Microsoft Clarity · _clck, _clsk</small></span>' +
     '<input type="checkbox" role="switch" id="cookieGa"></label>' +
-    '<p class="cookie-fine">No other cookies are set. Your choice is remembered in this browser and can be changed here at any time.</p>' +
+    '<p class="cookie-fine">Videos, Instagram posts, maps and the booking page come from YouTube, Instagram, Google and Calendly, which may set their own cookies once they load. ' +
+    'Your choice is remembered in this browser and can be changed here at any time. <a href="/privacy/">Privacy notice</a></p>' +
     '<div class="cookie-btns"><button class="btn" value="save">Save</button></div>' +
     '</form>';
   document.body.appendChild(dlg);

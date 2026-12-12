@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#120E0A" />
+<style>html{background:#120E0A;color-scheme:dark}</style>
+<title>Privacy · Maxx Turing</title>
+<meta name="description" content="What maxxturing.com collects, who processes it, and how to switch analytics off." />
+<link rel="canonical" href="https://maxxturing.com/privacy/" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
+<link rel="stylesheet" href="/site.css" />
+<style>
+  .pv{max-width:720px;margin:0 auto;padding:128px 24px 72px;}
+  .pv h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:14px 0 18px;color:var(--ink);}
+  .pv h2{font-size:21px;line-height:1.25;margin:40px 0 10px;color:var(--ink);}
+  .pv p{color:var(--ink2);font-size:17px;line-height:1.65;margin:0 0 14px;}
+  .pv a,.pv .ga-opt{color:var(--orange);text-decoration:underline;text-underline-offset:3px;}
+  .pv .updated{font-family:var(--mono);font-size:12.5px;color:var(--muted2);margin-top:44px;}
+</style>
+<!-- @partial:analytics -->
+<!-- Google tag (gtag.js) — GA4 property "maxxturing.com".
+     async, so it never blocks the first paint.
+     Visitors can switch it off in the footer's "Cookie settings" dialog
+     (site.js), which stores "ga-consent" = "denied". Advertising storage and
+     Google signals stay off.
+     Only the live site is counted: on any other host (a local preview on
+     127.0.0.1 or localhost) neither Google's nor Clarity's script loads.
+     gtag() stays defined there, so site.js can still call it. -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  var gaOff = false;
+  try { gaOff = localStorage.getItem('ga-consent') === 'denied'; } catch (e) {}
+  var gaLive = location.hostname === 'maxxturing.com';
+  gtag('consent', 'default', {
+    analytics_storage: gaOff ? 'denied' : 'granted',
+    ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'
+  });
+  gtag('js', new Date());
+  gtag('config', 'G-3WC1D0EMKE', { allow_google_signals: false, allow_ad_personalization_signals: false });
+  if (gaLive) {
+    var gaTag = document.createElement('script');
+    gaTag.async = true;
+    gaTag.src = 'https://www.googletagmanager.com/gtag/js?id=G-3WC1D0EMKE';
+    document.head.appendChild(gaTag);
+  }
+</script>
+<!-- Microsoft Clarity — session recordings, for every visitor. Each session is
+     tagged "timezone" with the device's time zone (e.g. Australia/Sydney), a
+     second way to find Australian visits beside Clarity's own Country filter.
+     The same "Cookie settings" switch turns it off: it reads gaOff above, and
+     Clarity also follows the analytics_storage consent that gtag sets.
+     Like gtag.js, it loads only on the live site (gaLive above).
+     Empty ID = off. -->
+<script>
+  (function () {
+    var CLARITY_ID = 'zn25fupbhp';
+    if (!CLARITY_ID || gaOff || !gaLive) return;
+    window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+    var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    if (tz) window.clarity('set', 'timezone', tz);
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.clarity.ms/tag/' + CLARITY_ID;
+    document.head.appendChild(s);
+  })();
+</script>
+<!-- /@partial:analytics -->
+</head>
+<body>
+<nav class="nav scrolled" id="nav">
+  <a class="logo" href="/">maxx<b>.turing</b></a>
+</nav>
+<main class="pv">
+  <div class="eyebrow">Privacy</div>
+  <h1>What this site collects</h1>
+  <p>This is my personal website. I'm Maxx Turing, and I'm responsible for any personal information it collects. For questions or requests, email <a href="mailto:maxx@maxxturing.com">maxx@maxxturing.com</a>.</p>
+
+  <h2>If you get in touch</h2>
+  <p>The contact form sends your name, email address and message to me through Web3Forms, a form service. It then reaches me by email through Zoho and Google. If you book a call, Calendly collects your name, email address and anything you tell it. I use these details only to reply to you, and I'll delete them if you ask.</p>
+
+  <h2>Visit statistics</h2>
+  <p>Google Analytics counts visits: which pages are viewed, roughly where from, and on what kind of device. Microsoft Clarity records how pages are used (clicks, scrolling and mouse movement), with anything typed into forms hidden. When someone sends a message or books a call, both services note it, so I can see what led them to get in touch. Neither is used for advertising. Clarity keeps recordings for 30 days, or 13 months if I save one. Google Analytics keeps data for 14 months.</p>
+  <p>You can switch both off in <button type="button" class="ga-opt" id="gaOpt" aria-haspopup="dialog">Cookie settings</button>, also at the bottom of every page. Clarity then stops completely and Google Analytics stops using cookies, though Google may still receive basic visit information without cookies.</p>
+
+  <h2>Content from other sites</h2>
+  <p>Some timeline entries show Instagram posts and Google Maps, videos play from YouTube, and the booking page is Calendly. These load only when you open the entry, press play or visit the booking page. Those companies may then set their own cookies and collect data under their own privacy policies.</p>
+
+  <h2>Hosting</h2>
+  <p>The site is hosted by GitHub, which records visitors' IP addresses for security. Several of these companies are in the US, so your information may be processed there.</p>
+
+  <h2>Your rights</h2>
+  <p>I use your information because I have a legitimate interest in replying to you and understanding how the site is used. You can ask me for a copy of what I hold about you, ask me to correct or delete it, or object to how I use it. If you're unhappy with how I've handled it, you can complain to the <a href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noopener">Information Commissioner's Office</a>.</p>
+
+  <p class="updated">Last updated 11 December 2026</p>
+</main>
+<script src="/site.js" defer></script>
+</body>
+</html>

@@ -75,7 +75,9 @@ h1,h2,h3{font-weight:600;letter-spacing:-0.03em;line-height:1.02;margin:0;}
 .nav .logo{font-weight:600;font-size:15px;letter-spacing:0;}
 .nav .logo b{color:var(--orange);font-weight:600;}
 .nav .links{display:flex;gap:26px;align-items:center;}
-.nav .links a{color:var(--muted);transition:color .2s;}
+/* seven links only just fit above the 880px breakpoint, so close the gaps there rather than let a link break onto two lines */
+@media(max-width:1000px){.nav .links{gap:18px;}}
+.nav .links a{color:var(--muted);transition:color .2s;white-space:nowrap;}
 .nav .links a:hover{color:var(--ink);}
 .nav .links a.cta{color:var(--orange);}
 .nav .burger{display:none;}
@@ -830,6 +832,51 @@ button.gal-badge{appearance:none;-webkit-appearance:none;margin:0;cursor:pointer
    the sections that fade in on scroll print even if never scrolled to, and
    the accordion prints open, since paper can't be clicked; the skip link and
    the fixed nav would otherwise repeat on every page */
+/* ============ PROJECTS ============ */
+/* Cards for products and community work, with a picture across the top, and a panel of websites built for others.
+   The picture links are a second way to the card's first link, so they're hidden from keyboards and screen readers. */
+.proj-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:54px;}
+.proj-grid-tight{margin-top:18px;}
+.proj-card{display:flex;flex-direction:column;border:1px solid var(--line);background:var(--panel);border-radius:18px;overflow:hidden;transition:border-color .25s,background .25s;}
+.proj-card:hover,.proj-card:focus-within{border-color:var(--orange);background:var(--panel2);}
+.proj-shot{display:block;aspect-ratio:16/10;overflow:hidden;background:var(--bg2);border-bottom:1px solid var(--line);}
+.proj-shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;transition:transform .6s;}
+.proj-card:hover .proj-shot img{transform:scale(1.03);}
+.proj-body{display:flex;flex-direction:column;flex:1;padding:28px 30px 30px;}
+.proj-body .role{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;display:flex;justify-content:space-between;gap:12px;}
+.proj-body h3{font-size:25px;margin-bottom:12px;}
+.proj-body p{color:var(--muted);font-size:15.5px;line-height:1.55;margin:0 0 22px;}
+.proj-links{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px 22px;}
+.proj-links a{font-family:var(--mono);font-size:13px;color:var(--ink);white-space:nowrap;border-bottom:1px solid var(--line2);padding-bottom:3px;transition:color .2s,border-color .2s;}
+.proj-links a:hover{color:var(--orange);border-color:var(--orange);}
+.proj-list{list-style:none;margin:0;padding:0;}
+.proj-list a{display:flex;flex-direction:column;gap:4px;padding:12px 0;border-bottom:1px solid var(--line);color:var(--ink);}
+.proj-list li:first-child a{padding-top:0;}
+.proj-list li:last-child a{border-bottom:0;padding-bottom:0;}
+.proj-list b{font-weight:600;font-size:16px;transition:color .2s;}
+.proj-list a:hover b{color:var(--orange);}
+.proj-list span{font-family:var(--mono);font-size:12px;line-height:1.5;color:var(--muted);}
+.web-block{margin-top:18px;border:1px solid var(--line);background:var(--panel);border-radius:18px;padding:30px;}
+.web-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px 24px;margin-bottom:24px;}
+.web-head h3{font-size:25px;}
+.web-head p{color:var(--muted);font-size:15.5px;margin:0;}
+.web-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:22px 14px;}
+.web-grid a{display:flex;flex-direction:column;gap:3px;color:var(--ink);}
+.web-grid img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:50% 0;border-radius:10px;border:1px solid var(--line2);margin-bottom:9px;transition:transform .25s,border-color .25s;}
+.web-grid a:hover img{transform:translateY(-3px);border-color:var(--orange);}
+.web-grid b{font-weight:600;font-size:14.5px;line-height:1.3;transition:color .2s;}
+.web-grid b span{color:var(--muted);font-weight:400;}
+.web-grid a:hover b{color:var(--orange);}
+.web-grid a > span{font-family:var(--mono);font-size:11.5px;color:var(--muted);}
+@media(max-width:880px){
+  .proj-grid{grid-template-columns:1fr;margin-top:40px;}
+  .proj-grid-tight{margin-top:18px;}
+  .proj-body{padding:24px 22px 26px;}
+  .web-block{padding:24px 18px;}
+  .web-grid{grid-template-columns:repeat(2,1fr);gap:20px 12px;}
+}
+@media(prefers-reduced-motion:reduce){.proj-shot img,.web-grid img{transition:none;}.proj-card:hover .proj-shot img,.web-grid a:hover img{transform:none;}}
+
 @media print{
   .js .reveal-up{opacity:1;transform:none;transition:none;}
   .cred-panel{grid-template-rows:1fr;opacity:1;}

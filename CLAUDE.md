@@ -36,7 +36,8 @@ are recorded nowhere else.
   converting to sRGB with `sips`, since `cwebp` drops the profile. The
   untouched JPEG is the fallback and the image in the JSON-LD.
 - **Smaller copies of photos.** The home page's slideshows, gallery, case
-  photos, kangaroo and safari prints and the hero carry a `srcset`, so a phone
+  photos, kangaroo and safari prints, Projects cards and web design
+  thumbnails, and the hero carry a `srcset`, so a phone
   downloads a copy sized for it rather than the original. The slideshows
   (`initRotator`) also display only the photo on show, the one fading out
   and the one due next; `site.css` sets the rest to `display:none`, which is
@@ -147,12 +148,14 @@ old stylesheet. Leave the tags in the pages bare — there is nothing to bump by
 hand — and if another shared file needs the same, add it to `VERSIONED`.
 
 **Do not add `width`/`height` to the images that lack them, with one
-exception.** It looks like an easy win (92 of `index.html`'s 98 `<img>` carry
-no intrinsic dimensions) and it would buy nothing. Each of the 92 sits in a
+exception.** It looks like an easy win (106 of `index.html`'s 112 `<img>` carry
+no intrinsic dimensions) and it would buy nothing. Each of the 106 sits in a
 container that reserves its box first: `.sp-stage` is `aspect-ratio:3/2` with
 the images `position:absolute;inset:0`, `.sp-thumb` is a fixed `height:52px`,
 `.gal .duo` fills a grid cell whose rows are a fixed height worked out from the
-gallery width, `.quote-ph` is a fixed 48px, and the hero, the `.band` photo
+gallery width, `.quote-ph` is a fixed 48px, the Projects cards' `.proj-shot` is
+`aspect-ratio:16/10` and the web design thumbnails carry `aspect-ratio:16/10`
+themselves, and the hero, the `.band` photo
 and the reveal overlays (`.shot-print`, `.macro-glass`, the kangaroo tile's
 `.deal-print`s) are all absolutely positioned: out of flow, so they cannot
 shift anything. The exception is the interview photo in `.cred-photo`: on a

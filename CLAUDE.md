@@ -163,7 +163,7 @@ desktop that figure takes its height from the photo (up to its 560px
 `max-height`), so the page grew 93px when it loaded until it got `width` and
 `height` on 11 December 2026. To check, load the page with images blocked and
 compare where the headings sit with a normal load; nothing should move.
-`timeline/index.html` has dimensions on all 106 of its images.
+`timeline/index.html` has dimensions on all 108 of its images.
 
 **Collapsed timeline panels must stay `visibility:hidden`.** A `.tl-collapse`
 at `grid-template-rows:0fr` is invisible but still in the accessibility tree,

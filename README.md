@@ -8,6 +8,17 @@ template language; `tools/build-site.py` just copies the publishable files,
 writes `sitemap.xml` and adds redirect pages for the old blog's addresses. `.github/workflows/deploy.yml` runs it on every push to
 `main` and deploys the result.
 
+## Pages
+
+| Address | File | What it is |
+| --- | --- | --- |
+| `/` | `index.html` | The home page |
+| `/timeline/` | `timeline/index.html` | The timeline, with its own styles and script inside the page |
+| `/cv/` | `cv/index.html` | The CV: `cv.pdf` in a frame |
+| `/meet-maxx/` | `meet-maxx/index.html` | Booking a call: Calendly in a frame |
+| `/privacy/` | `privacy/index.html` | The privacy notice |
+| any other address | `404.html` | Page not found |
+
 ## Local setup
 
 No toolchain to install — the site is static HTML. To preview it:
@@ -116,7 +127,7 @@ chmod +x .git/hooks/pre-commit
   `<script src="/site.js" defer></script>`. Everything page-specific stays in an
   inline `<script>` at the foot of each page. `cv/` and `meet-maxx/` are bare
   iframe wrappers and load neither. No jQuery, no bundler.
-- **Images:** capped at 2000px on the long edge (2600px for the hero) and lazy
+- **Photos:** capped at 2000px on the long edge (2600px for the hero) and lazy
   below the fold. Please resize before committing a camera original — the pages
   once shipped 70MB of them. The home page's photos also have smaller copies in
   `assets/img/sizes/`, made by `tools/make-image-sizes.py` from the pages'

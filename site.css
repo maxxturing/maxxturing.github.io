@@ -36,7 +36,7 @@ html{scroll-behavior:smooth;overflow-x:hidden;background:var(--bg);}
    so the offset is discounted by it — otherwise a section with the full
    110px padding drops its heading 80px lower than one overridden to 30px. */
 :root{--anchor-offset:78px;}
-section[id],header[id]{scroll-margin-top:var(--anchor-offset);}
+section[id],header[id],#adventures{scroll-margin-top:var(--anchor-offset);}
 #now,#contact{scroll-margin-top:calc(var(--anchor-offset) - 80px);}
 body{
   margin:0; background:var(--bg); color:var(--ink);

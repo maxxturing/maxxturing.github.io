@@ -99,6 +99,20 @@ h1,h2,h3{font-weight:600;letter-spacing:-0.03em;line-height:1.02;margin:0;}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line2);}
 .btn.ghost:hover{border-color:var(--orange);box-shadow:none;}
 /* the timeline prompt under the Beyond work gallery */
+/* timeline teaser on the home page: four stories, oldest first */
+.jr-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:44px;}
+.jr{display:block;border:1px solid var(--line);background:var(--panel);border-radius:16px;overflow:hidden;padding-bottom:22px;transition:border-color .25s,background .25s,transform .25s;}
+.jr:hover{border-color:var(--orange);background:var(--panel2);transform:translateY(-3px);}
+.jr:focus-visible{outline:2px solid var(--orange);outline-offset:3px;}
+.jr-ph{aspect-ratio:3/2;border-bottom:1px solid var(--line);overflow:hidden;}
+.jr-ph img{width:100%;height:100%;object-fit:cover;}
+.jr-y,.jr h3,.jr p{display:block;margin-left:20px;margin-right:20px;}
+.jr-y{margin-top:18px;font-family:var(--mono);font-size:12px;color:var(--orange);}
+.jr h3{margin-top:8px;font-size:18px;line-height:1.2;letter-spacing:-.01em;}
+.jr p{margin-top:8px;margin-bottom:0;font-size:14.5px;line-height:1.55;color:var(--muted);}
+@media(max-width:880px){.jr-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}}
+@media(max-width:560px){.jr-grid{grid-template-columns:minmax(0,1fr);}}
+
 .beyond-more{margin:44px 0 0;text-align:center;}
 /* the button's label is wider than a 320px phone: let it wrap there */
 .beyond-more .btn{white-space:normal;max-width:100%;justify-content:center;text-align:center;}

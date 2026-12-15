@@ -263,3 +263,106 @@
 // The footer's copyright year, kept current: the HTML carries the year the
 // page was last edited, and this replaces it with this year.
 document.querySelectorAll('.this-year').forEach(el => { el.textContent = new Date().getFullYear(); });
+
+(function () {
+  // Rotating photo stages: speaking and communities (with thumbnails) and the
+  // three case studies (without), on the home, workshops and COO pages. A stage
+  // the page doesn't have is skipped. Each moves on by itself every `every` ms, but
+  // holds still while a mouse is over it or its thumbnails, or keyboard focus
+  // is on a thumbnail, so nothing changes under someone reading a caption or
+  // aiming at a thumbnail; and it never moves by itself for visitors who ask
+  // for reduced motion (a thumbnail still switches the photo). Keyboard focus
+  // counts only when :focus-visible, since Chrome focuses a clicked button
+  // and Safari does not, and a click should not stop the stage for good. Its
+  // pause button stops it until pressed again.
+  // Only the photo on show, the one fading out and the one due next are
+  // displayed (.on, .ld); site.css hides the rest, so their loading="lazy"
+  // keeps them from downloading until their turn comes.
+  const rotateCalm = matchMedia('(prefers-reduced-motion:reduce)');
+  function initRotator(stageId, thumbsId, capId, every = 4500){
+    const stage = document.getElementById(stageId);
+    if (!stage) return;
+    const imgs = [...stage.querySelectorAll('img')];
+    const strip = thumbsId ? document.getElementById(thumbsId) : null;
+    const thumbs = strip ? [...strip.querySelectorAll('.sp-thumb')] : [];
+    const cap = document.getElementById(capId);
+    const hold = new Set();
+    let i = 0, timer = 0, tidy = 0;
+    const after = () => (i+1) % imgs.length;
+    // display a photo at opacity 0, laid out at once so that it fades in
+    function prime(k){
+      const im = imgs[k];
+      if (im.classList.contains('on') || im.classList.contains('ld')) return;
+      im.classList.add('ld');
+      void im.offsetWidth;
+    }
+    function primeNext(){ if (timer) prime(after()); }
+    // a thumbnail waits for its photo, so the old one stays up meanwhile; the
+    // timer doesn't, so an offscreen stage turns without downloading anything
+    function show(n, wait){
+      i = n;
+      thumbs.forEach((t,k)=>{
+        t.classList.toggle('on', k===n);
+        if (k===n) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current');
+      });
+      const im = imgs[n];
+      prime(n);
+      const swap = () => {
+        if (i !== n) return;
+        imgs.forEach(x => { if (x.classList.contains('on')) x.classList.add('ld'); });
+        imgs.forEach((x,k)=>x.classList.toggle('on', k===n));
+        if (cap) cap.textContent = im.dataset.cap;
+        primeNext();
+        clearTimeout(tidy);
+        tidy = setTimeout(() => imgs.forEach((x,k) => x.classList.toggle('ld', k === i || (!!timer && k === after()))), 900);
+      };
+      if (!wait || (im.complete && im.naturalWidth)) swap();
+      else ['load','error'].forEach(ev => im.addEventListener(ev, swap, {once:true}));
+    }
+    function next(){ show(after()); }
+    function stop(){ clearInterval(timer); timer = 0; }
+    // a pause button, so the stage can be stopped without a mouse: from the
+    // keyboard, on a touchscreen or with a screen reader. Hidden for visitors
+    // who ask for reduced motion, since then the stage never moves by itself
+    const pause = imgs.length > 1 ? document.createElement('button') : null;
+    if (pause){
+      pause.type = 'button';
+      pause.className = 'sp-pause';
+      pause.setAttribute('aria-label', 'Pause slideshow');
+      pause.setAttribute('aria-pressed', 'false');
+      pause.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/><path class="i-play" d="M4.5 2.5l9 5.5-9 5.5z"/></svg>';
+      pause.addEventListener('click', () => {
+        const held = !hold.has('button');
+        if (held) hold.add('button'); else hold.delete('button');
+        pause.setAttribute('aria-pressed', held);
+        start();
+      });
+      stage.appendChild(pause);
+    }
+    function start(){
+      stop();
+      if (pause) pause.hidden = rotateCalm.matches;
+      if (!hold.size && !rotateCalm.matches && imgs.length > 1) timer = setInterval(next, every);
+      primeNext();
+    }
+    thumbs.forEach((t,k)=>t.addEventListener('click', ()=>{ show(k, true); start(); }));
+    [stage, strip].forEach(el => {
+      if (!el) return;
+      el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { hold.add(el); stop(); } });
+      el.addEventListener('pointerleave', () => { if (hold.delete(el)) start(); });
+      el.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) { hold.add('focus'); stop(); } });
+      el.addEventListener('focusout', e => {
+        if (stage.contains(e.relatedTarget) || strip?.contains(e.relatedTarget)) return;
+        if (hold.delete('focus')) start();
+      });
+    });
+    rotateCalm.addEventListener('change', start);
+    start();
+  }
+  initRotator('spStage','spThumbs','spCap');
+  initRotator('commStage','commThumbs','commCap');
+  // the case studies sit beside text being read as evidence: a slower turn
+  initRotator('cbpStage', null, 'cbpCap', 6000);
+  initRotator('accStage', null, 'accCap', 6000);
+  initRotator('cfeStage', null, 'cfeCap', 6000);
+})();

@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGES = ["index.html", "timeline/index.html"]
+PAGES = ["index.html", "timeline/index.html", "workshops/index.html", "fractional-coo/index.html"]
 COPY = re.compile(r"(?:^|/)(assets/img/sizes/(?P<stem>[\w.-]+)-(?P<w>\d+)\.(?P<ext>jpg|webp))$")
 
 

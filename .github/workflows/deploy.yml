@@ -47,7 +47,7 @@ jobs:
         run: >-
           npx --yes htmlhint@1.9.2
           index.html timeline/index.html cv/index.html meet-maxx/index.html
-          privacy/index.html workshops/index.html 404.html
+          privacy/index.html workshops/index.html fractional-coo/index.html 404.html
 
       - name: Stage site
         run: python3 tools/build-site.py --out _site

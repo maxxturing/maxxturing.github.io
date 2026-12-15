@@ -16,6 +16,7 @@ writes `sitemap.xml` and adds redirect pages for the old blog's addresses. `.git
 | `/timeline/` | `timeline/index.html` | The timeline, with its own styles and script inside the page |
 | `/cv/` | `cv/index.html` | The CV: `cv.pdf` in a frame |
 | `/meet-maxx/` | `meet-maxx/index.html` | Booking a call: Calendly in a frame |
+| `/workshops/` | `workshops/index.html` | Workshops and event hosting, for schools, universities and event organisers |
 | `/privacy/` | `privacy/index.html` | The privacy notice |
 | any other address | `404.html` | Page not found |
 
@@ -52,7 +53,7 @@ deploy. Run them yourself before pushing:
 
 ```bash
 python3 tools/sync-partials.py --check   # pages match _partials/
-npx htmlhint@1.9.2 index.html timeline/index.html cv/index.html meet-maxx/index.html privacy/index.html 404.html
+npx htmlhint@1.9.2 index.html timeline/index.html cv/index.html meet-maxx/index.html privacy/index.html workshops/index.html 404.html
 python3 tools/make-image-sizes.py --check  # every srcset copy exists
 ```
 
@@ -65,7 +66,7 @@ committed.
 ## Shared blocks (`_partials/`)
 
 Every page here (`index.html`, `timeline/index.html`, `cv/index.html`,
-`meet-maxx/index.html`, `privacy/index.html` and `404.html`) is hand-written
+`meet-maxx/index.html`, `workshops/index.html`, `privacy/index.html` and `404.html`) is hand-written
 static HTML served as-is. There is no
 template language, so a page cannot `include` anything. Blocks that appear on
 more than one page live in `_partials/` instead, and each page marks the region

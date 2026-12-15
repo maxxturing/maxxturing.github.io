@@ -33,6 +33,7 @@ TARGETS = [
     "cv/index.html",
     "meet-maxx/index.html",
     "privacy/index.html",
+    "workshops/index.html",
     "404.html",
 ]
 

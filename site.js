@@ -176,7 +176,7 @@
     'Its cookies recognise a returning browser, and Google processes the data. Nothing is used for advertising.</p>' +
     '<p>It also records visits with <strong>Microsoft Clarity</strong>: clicks, scrolling and mouse movement, with anything typed into forms hidden. Microsoft processes that data.</p>' +
     '<p>Like most websites, it also keeps standard visit logs, including IP address, with a cookie and device identifier that recognise a returning browser.</p>' +
-    '<label class="cookie-row"><span><b>Analytics cookies</b><small>Google Analytics · _ga, _ga_* · Microsoft Clarity · _clck, _clsk · This site · mt_vid</small></span>' +
+    '<label class="cookie-row"><span><b>Analytics cookies</b><small>Google Analytics, Microsoft Clarity and this site</small></span>' +
     '<input type="checkbox" role="switch" id="cookieGa"></label>' +
     '<p class="cookie-fine">Videos, Instagram posts, maps and the booking page come from YouTube, Instagram, Google and Calendly, which may set their own cookies once they load. ' +
     'Your choice is remembered in this browser and can be changed here at any time. <a href="/privacy/">Privacy notice</a></p>' +

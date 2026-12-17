@@ -20,6 +20,8 @@
   .pv h2{font-size:21px;line-height:1.25;margin:40px 0 10px;color:var(--ink);}
   .pv p{color:var(--ink2);font-size:17px;line-height:1.65;margin:0 0 14px;}
   .pv a,.pv .ga-opt{color:var(--orange);text-decoration:underline;text-underline-offset:3px;}
+  .pv-back{font-family:var(--mono);font-size:13px;color:var(--ink2);text-decoration:none;padding:10px 0;}
+  .pv-back:hover,.pv-back:focus-visible{color:var(--orange);}
   .pv .updated{font-family:var(--mono);font-size:12.5px;color:var(--muted2);margin-top:44px;}
 </style>
 <!-- @partial:analytics -->
@@ -171,31 +173,45 @@
 <body>
 <nav class="nav scrolled" id="nav">
   <a class="logo" href="/">maxx<b>.turing</b></a>
+  <a class="pv-back" id="pvBack" href="/">← Back</a>
 </nav>
 <main class="pv">
   <div class="eyebrow">Privacy</div>
   <h1>What this site collects</h1>
-  <p>This is my personal website. I'm Maxx Turing, and I'm responsible for any personal information it collects. For questions or requests, email <a href="mailto:maxx@maxxturing.com">maxx@maxxturing.com</a>.</p>
+  <p>This is my personal website. I'm Maxx Turing, and I'm responsible for any personal information it collects.</p>
 
   <h2>If you get in touch</h2>
-  <p>The contact form sends your name, email address and message to me through Web3Forms, a form service. It then reaches me by email through Zoho and Google. If you book a call, Calendly collects your name, email address and anything you tell it. I use these details only to reply to you, and I'll delete them if you ask.</p>
+  <p>The contact form sends your name, email address and message to me through Web3Forms, a form service. It then reaches me by email through Zoho and Google. If you book a call, Calendly collects your name, email address and anything you tell it. I use these details to reply to you. I keep messages for as long as we're in touch, and I'll delete them sooner if you ask.</p>
 
   <h2>Visit statistics</h2>
-  <p>Google Analytics counts visits: which pages are viewed, roughly where from, and on what kind of device. Microsoft Clarity records how pages are used (clicks, scrolling and mouse movement), with anything typed into forms hidden. When someone sends a message or books a call, both services note it, so I can see what led them to get in touch. Neither is used for advertising. Clarity keeps recordings for 30 days, or 13 months if I save one. Google Analytics keeps data for 14 months.</p>
-  <p>Like most websites, this site also keeps standard visit logs: pages viewed, IP address and approximate location, browser and device characteristics, and a cookie and device identifier that recognise a returning browser. They are hosted with Cloudflare and kept for 12 months. If you follow a link I sent you, or send me a message, I can connect those visits to you.</p>
-  <p>You can switch all three off in <button type="button" class="ga-opt" id="gaOpt" aria-haspopup="dialog">Cookie settings</button>, also at the bottom of every page. Clarity and the visit logs then stop completely and Google Analytics stops using cookies, though Google may still receive basic visit information without cookies.</p>
+  <p>Google Analytics counts visits: which pages are viewed, roughly where from, and on what kind of device. Microsoft Clarity records how pages are used (clicks, scrolling and mouse movement), with anything typed into forms hidden. When someone sends a message or books a call, both services note it, so I can see what led them to get in touch. Neither is used for advertising. Clarity keeps recordings for 30 days, or up to 9 months if I save one. Google Analytics keeps data for 14 months.</p>
+  <p>Like most websites, this site also keeps standard visit logs: pages viewed, IP address and approximate location, browser and device characteristics, and a cookie and device identifier that recognise a returning browser. They are hosted with Cloudflare and kept for 12 months. Visits may be associated with you if you arrive through a personal link or contact me.</p>
+  <p>These statistics are on by default. I collect them to understand how the site is used and to improve it. UK law allows statistics of this kind without asking first, as long as there is a clear explanation and a simple, free way to object (paragraph 5 of Schedule A1 to the Privacy and Electronic Communications Regulations 2003, added by section 112 of the Data (Use and Access) Act 2025).</p>
+  <p>To object, switch them off in <button type="button" class="ga-opt" id="gaOpt" aria-haspopup="dialog">Cookie settings</button>, also at the bottom of every page. Clarity and the visit logs then stop completely. Google Analytics still loads, but in its “consent denied” mode, which uses no cookies.</p>
 
   <h2>Content from other sites</h2>
   <p>Some timeline entries show Instagram posts and Google Maps, videos play from YouTube, and the booking page is Calendly. These load only when you open the entry, press play or visit the booking page. Those companies may then set their own cookies and collect data under their own privacy policies.</p>
 
   <h2>Hosting</h2>
-  <p>The site is hosted by GitHub, which records visitors' IP addresses for security. Several of these companies are in the US, so your information may be processed there.</p>
+  <p>The site is hosted by GitHub, which records visitors' IP addresses for security.</p>
+
+  <h2>Where it's processed</h2>
+  <p>Google, Microsoft, Cloudflare, GitHub and Calendly are US companies, so your information may be processed in the US.</p>
 
   <h2>Your rights</h2>
-  <p>I use your information because I have a legitimate interest in replying to you and understanding how the site is used. You can ask me for a copy of what I hold about you, ask me to correct or delete it, or object to how I use it. If you're unhappy with how I've handled it, you can complain to the <a href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noopener">Information Commissioner's Office</a>.</p>
+  <p>I use your information because I have a legitimate interest in replying to you and understanding how the site is used. To ask for a copy of what I hold about you, to have it corrected or deleted, to object to how I use it, or with any other question, email <a href="mailto:privacy@maxxturing.com">privacy@maxxturing.com</a>. If I'm unable to resolve your query, you can complain to the Information Commissioner's Office.</p>
 
-  <p class="updated">Last updated 11 December 2026</p>
+  <p class="updated">Last updated 17 December 2026</p>
 </main>
 <script src="/site.js" defer></script>
+<script>
+  // "Back" returns to the page the visitor came from when that was this site;
+  // otherwise it is a plain link home.
+  document.getElementById('pvBack').addEventListener('click', function (e) {
+    var from = '';
+    try { from = new URL(document.referrer).origin; } catch (err) {}
+    if (from === location.origin && history.length > 1) { e.preventDefault(); history.back(); }
+  });
+</script>
 </body>
 </html>

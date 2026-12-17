@@ -109,6 +109,13 @@
     note.hidden = true;   // clears the error from an earlier try
     btn.textContent = 'Sending…';
     try {
+      // The site's own ID for this browser (analytics partial), when there is
+      // one, so a message can be matched to the visits before it.
+      if (typeof mtVid === 'string' && mtVid && !form.elements.ref) {
+        const ref = document.createElement('input');
+        ref.type = 'hidden'; ref.name = 'ref'; ref.value = mtVid;
+        form.appendChild(ref);
+      }
       const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: { 'Accept': 'application/json' },
@@ -140,7 +147,8 @@
 
 (function () {
   // Cookie settings. The footer link opens a dialog explaining what Google
-  // Analytics and Microsoft Clarity collect, with one switch, on by default.
+  // Analytics, Microsoft Clarity and the site's own record collect, with
+  // one switch, on by default.
   // Switching it off stores "ga-consent" = "denied" (the analytics partial
   // reads it on every page), turns both off for this page and clears their
   // cookies.
@@ -149,12 +157,13 @@
   const isOff = () => { try { return localStorage.getItem('ga-consent') === 'denied'; } catch (e) { return false; } };
   const clearCookies = () => {
     const host = location.hostname.split('.');
-    document.cookie.split(';').map(c => c.split('=')[0].trim()).filter(n => n.startsWith('_ga') || n === '_clck' || n === '_clsk').forEach(n => {
+    document.cookie.split(';').map(c => c.split('=')[0].trim()).filter(n => n.startsWith('_ga') || n === '_clck' || n === '_clsk' || n === 'mt_vid').forEach(n => {
       for (let k = 0; k < host.length; k++) {
         document.cookie = `${n}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=${host.slice(k).join('.')}`;
       }
       document.cookie = `${n}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
     });
+    try { localStorage.removeItem('mt-vid'); } catch (e) {}
   };
   const dlg = document.createElement('dialog');
   dlg.className = 'cookie-dlg';
@@ -166,7 +175,8 @@
     '<p>This site uses <strong>Google Analytics</strong> to see how it is used: which pages are read, for how long, and roughly where visitors are, to city level. ' +
     'Its cookies recognise a returning browser, and Google processes the data. Nothing is used for advertising.</p>' +
     '<p>It also records visits with <strong>Microsoft Clarity</strong>: clicks, scrolling and mouse movement, with anything typed into forms hidden. Microsoft processes that data.</p>' +
-    '<label class="cookie-row"><span><b>Analytics cookies</b><small>Google Analytics · _ga, _ga_* · Microsoft Clarity · _clck, _clsk</small></span>' +
+    '<p>Like most websites, it also keeps standard visit logs, including IP address, with a cookie and device identifier that recognise a returning browser.</p>' +
+    '<label class="cookie-row"><span><b>Analytics cookies</b><small>Google Analytics · _ga, _ga_* · Microsoft Clarity · _clck, _clsk · This site · mt_vid</small></span>' +
     '<input type="checkbox" role="switch" id="cookieGa"></label>' +
     '<p class="cookie-fine">Videos, Instagram posts, maps and the booking page come from YouTube, Instagram, Google and Calendly, which may set their own cookies once they load. ' +
     'Your choice is remembered in this browser and can be changed here at any time. <a href="/privacy/">Privacy notice</a></p>' +

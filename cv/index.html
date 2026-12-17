@@ -40,12 +40,29 @@
   var gaOff = false;
   try { gaOff = localStorage.getItem('ga-consent') === 'denied'; } catch (e) {}
   var gaLive = location.hostname === 'maxxturing.com';
+  // The site's own ID for this browser: a random string kept in a cookie and
+  // in localStorage for a year. Google Analytics, Clarity and the site API
+  // below all get it. Not created when analytics is off.
+  var mtVid = '', mtFresh = 0;
+  if (gaLive && !gaOff) {
+    try { mtVid = (document.cookie.match(/(?:^|; )mt_vid=([a-z0-9]{8,40})/) || [])[1] || localStorage.getItem('mt-vid') || ''; } catch (e) {}
+    if (!/^[a-z0-9]{8,40}$/.test(mtVid)) {
+      mtFresh = 1;
+      try { mtVid = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(12)), function (n) { return ('0' + n.toString(16)).slice(-2); }).join(''); } catch (e) { mtVid = ''; }
+    }
+    if (mtVid) {
+      try { document.cookie = 'mt_vid=' + mtVid + '; max-age=31536000; path=/; SameSite=Lax; Secure'; } catch (e) {}
+      try { localStorage.setItem('mt-vid', mtVid); } catch (e) {}
+    }
+  }
   gtag('consent', 'default', {
     analytics_storage: gaOff ? 'denied' : 'granted',
     ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'
   });
   gtag('js', new Date());
-  gtag('config', 'G-3WC1D0EMKE', { allow_google_signals: false, allow_ad_personalization_signals: false });
+  gtag('config', 'G-3WC1D0EMKE', mtVid
+    ? { allow_google_signals: false, allow_ad_personalization_signals: false, user_id: mtVid }
+    : { allow_google_signals: false, allow_ad_personalization_signals: false });
   if (gaLive) {
     var gaTag = document.createElement('script');
     gaTag.async = true;
@@ -68,10 +85,88 @@
     var tz = '';
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
     if (tz) window.clarity('set', 'timezone', tz);
+    if (mtVid) { window.clarity('identify', mtVid); window.clarity('set', 'vid', mtVid); }
     var s = document.createElement('script');
     s.async = true;
     s.src = 'https://www.clarity.ms/tag/' + CLARITY_ID;
     document.head.appendChild(s);
+  })();
+</script>
+<!-- Site API — one small POST per page view to Maxx's own endpoint (code
+     kept outside this repo). The privacy page says what it keeps. Same
+     switch, same live-site-only rule as the two above. Empty URL = off.
+     A link Maxx sends someone can end in ?r=<code>; the code is passed on
+     once and then taken out of the address.
+     It also sends a device print: a hash of how this browser draws a test
+     image, which of a list of fonts it has, its graphics card and a few
+     hardware details. Nothing is stored on the device for it. -->
+<script>
+  (function () {
+    var API_URL = 'https://api.maxxturing.workers.dev/v';
+    var tag = '';
+    try {
+      var u = new URL(location.href), r = u.searchParams.get('r');
+      if (r !== null) {
+        if (/^[a-z0-9]{2,12}$/.test(r)) tag = r;
+        u.searchParams.delete('r');
+        history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+      }
+    } catch (e) {}
+    if (!API_URL || gaOff || !gaLive || !navigator.sendBeacon) return;
+    var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    var cl = '';
+    try { cl = decodeURIComponent((document.cookie.match(/(?:^|; )_clck=([^;]+)/) || [])[1] || '').split('|')[0]; } catch (e) {}
+    // Sent once the page is idle, so working out the device print never holds
+    // up the first paint; if the visitor leaves first, it goes without one.
+    var fp = '', gpu = '', sent = false;
+    function send(withPrint) {
+      if (sent) return;
+      sent = true;
+      if (withPrint) {
+        try {
+          var parts = [navigator.platform || '', navigator.hardwareConcurrency || '', navigator.deviceMemory || '',
+            navigator.maxTouchPoints || 0, screen.colorDepth || '', (navigator.languages || []).join(',')];
+          var cv = document.createElement('canvas'); cv.width = 240; cv.height = 60;
+          var cx = cv.getContext('2d'), probe = 'mmmmmmmmlli';
+          cx.textBaseline = 'top'; cx.font = "16px 'Arial'";
+          cx.fillStyle = '#f60'; cx.fillRect(100, 5, 80, 30);
+          cx.fillStyle = '#069'; cx.fillText('Maxx Turing, 1992 \ud83e\udd98', 4, 8);
+          cx.fillStyle = 'rgba(102,204,0,.7)'; cx.font = '18px serif'; cx.fillText('Maxx Turing, 1992', 8, 30);
+          parts.push(cv.toDataURL());
+          var bases = ['monospace', 'serif'], bw = {};
+          bases.forEach(function (b) { cx.font = '72px ' + b; bw[b] = cx.measureText(probe).width; });
+          parts.push(['Arial', 'Calibri', 'Cambria', 'Segoe UI', 'Tahoma', 'Verdana', 'Consolas', 'Aptos', 'Helvetica Neue',
+            'Menlo', 'SF Pro Text', 'Avenir', 'Futura', 'Gill Sans', 'Optima', 'Roboto', 'Ubuntu', 'DejaVu Sans', 'Noto Sans',
+            'Comic Sans MS', 'Garamond', 'Century Gothic', 'Franklin Gothic Medium', 'MS Gothic', 'Lucida Grande', 'Geneva',
+            'Open Sans', 'Lato', 'Source Sans Pro', 'Fira Code'].filter(function (f) {
+            return bases.some(function (b) { cx.font = "72px '" + f + "'," + b; return cx.measureText(probe).width !== bw[b]; });
+          }).join(','));
+          var gl = document.createElement('canvas').getContext('webgl');
+          if (gl) {
+            var dbg = gl.getExtension('WEBGL_debug_renderer_info');
+            gpu = String(gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');
+            parts.push(gpu, gl.getParameter(gl.MAX_TEXTURE_SIZE));
+          }
+          var str = parts.join('|'), h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+          for (var i = 0; i < str.length; i++) { var ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+          h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+          h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+          fp = ('0000000' + (h2 >>> 0).toString(16)).slice(-8) + ('0000000' + (h1 >>> 0).toString(16)).slice(-8);
+        } catch (e) {}
+      }
+      try {
+        navigator.sendBeacon(API_URL, JSON.stringify({
+          vid: mtVid, fresh: mtFresh, path: location.pathname, ref: document.referrer,
+          tz: tz, lang: navigator.language || '',
+          screen: screen.width + 'x' + screen.height, win: innerWidth + 'x' + innerHeight,
+          dpr: window.devicePixelRatio || 1, auto: navigator.webdriver ? 1 : 0, clarity: cl, tag: tag, fp: fp, gpu: gpu
+        }));
+      } catch (e) {}
+    }
+    if (window.requestIdleCallback) requestIdleCallback(function () { send(true); }, { timeout: 1500 });
+    else setTimeout(function () { send(true); }, 400);
+    addEventListener('pagehide', function () { send(false); });
   })();
 </script>
 <!-- /@partial:analytics -->

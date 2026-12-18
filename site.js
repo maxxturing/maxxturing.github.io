@@ -109,8 +109,7 @@
     note.hidden = true;   // clears the error from an earlier try
     btn.textContent = 'Sending…';
     try {
-      // The site's own ID for this browser (analytics partial), when there is
-      // one, so a message can be matched to the visits before it.
+      // Visitor ID from the analytics partial, when there is one.
       if (typeof mtVid === 'string' && mtVid && !form.elements.ref) {
         const ref = document.createElement('input');
         ref.type = 'hidden'; ref.name = 'ref'; ref.value = mtVid;

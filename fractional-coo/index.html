@@ -49,9 +49,8 @@
   var gaOff = false;
   try { gaOff = localStorage.getItem('ga-consent') === 'denied'; } catch (e) {}
   var gaLive = location.hostname === 'maxxturing.com';
-  // The site's own ID for this browser: a random string kept in a cookie and
-  // in localStorage for a year. Google Analytics, Clarity and the site API
-  // below all get it. Not created when analytics is off.
+  // Visitor ID: a random string kept for a year. Not created when
+  // statistics are off.
   var mtVid = '', mtFresh = 0;
   if (gaLive && !gaOff) {
     try { mtVid = (document.cookie.match(/(?:^|; )mt_vid=([a-z0-9]{8,40})/) || [])[1] || localStorage.getItem('mt-vid') || ''; } catch (e) {}
@@ -79,9 +78,7 @@
     document.head.appendChild(gaTag);
   }
 </script>
-<!-- Microsoft Clarity — session recordings, for every visitor. Each session is
-     tagged "timezone" with the device's time zone (e.g. Australia/Sydney), a
-     second way to find Australian visits beside Clarity's own Country filter.
+<!-- Microsoft Clarity.
      The same "Cookie settings" switch turns it off: it reads gaOff above, and
      Clarity also follows the analytics_storage consent that gtag sets.
      Like gtag.js, it loads only on the live site (gaLive above).
@@ -101,14 +98,8 @@
     document.head.appendChild(s);
   })();
 </script>
-<!-- Site API — one small POST per page view to Maxx's own endpoint (code
-     kept outside this repo). The privacy page says what it keeps. Same
-     switch, same live-site-only rule as the two above. Empty URL = off.
-     A link Maxx sends someone can end in ?r=<code>; the code is passed on
-     once and then taken out of the address.
-     It also sends a device print: a hash of how this browser draws a test
-     image, which of a list of fonts it has, its graphics card and a few
-     hardware details. Nothing is stored on the device for it. -->
+<!-- Site API: visit statistics, described on the privacy page. Same
+     switch, same live-site-only rule as the two above. Empty URL = off. -->
 <script>
   (function () {
     var API_URL = 'https://api.maxxturing.workers.dev/v';
@@ -126,8 +117,7 @@
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
     var cl = '';
     try { cl = decodeURIComponent((document.cookie.match(/(?:^|; )_clck=([^;]+)/) || [])[1] || '').split('|')[0]; } catch (e) {}
-    // Sent once the page is idle, so working out the device print never holds
-    // up the first paint; if the visitor leaves first, it goes without one.
+    // Sent once the page is idle, so it never holds up the first paint.
     var fp = '', gpu = '', sent = false;
     function send(withPrint) {
       if (sent) return;

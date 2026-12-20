@@ -18,7 +18,8 @@ The timeline (`/timeline/`) is the exception: `timeline/index.html` is
 self-contained, with its own inline `<style>` block and its own inline JS. The
 entries live in a `DATA` array of objects (`d`/`y` date, `cat` array, `t` the
 title shown, `sb` the one-line summary, `b` the expanded HTML, and `st` a short
-title used only for the entry's URL slug, so changing it breaks shared links), and the categories live
+title used only for the entry's URL slug, so changing it breaks shared links
+unless the old slug is added to the `MOVED` map), and the categories live
 in a `CATS` map above it. No icon font is loaded anywhere on the site: the
 timeline's entry icons are Font Awesome Free SVG paths inlined in its `ICONS`
 map (see Working notes below), and the remaining arrows are Unicode glyphs.

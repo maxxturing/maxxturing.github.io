@@ -15,6 +15,7 @@ Usage:
     python3 tools/build-site.py --out DIR  stage somewhere else
 """
 
+import importlib.util
 import argparse
 import hashlib
 import re
@@ -206,6 +207,15 @@ def check_srcsets(out, published):
                 target = (out / url.lstrip("/")) if url.startswith("/") else (page.parent / url)
                 if not target.resolve().is_file():
                     missing.add(f"{rel}: {url}")
+    # The timeline's thumbnails are named by its script, not by a srcset.
+    tl = out / "timeline/index.html"
+    if tl.is_file():
+        spec = importlib.util.spec_from_file_location("sizes", ROOT / "tools/make-image-sizes.py")
+        sizes = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(sizes)
+        for name in sizes.timeline_thumbs(tl.read_text()):
+            if not (out / f"assets/img/sizes/{name}-{sizes.THUMB_W}.jpg").is_file():
+                missing.add(f"timeline/index.html (thumbnail): /assets/img/sizes/{name}-{sizes.THUMB_W}.jpg")
     if missing:
         sys.exit("srcset names files missing from the staged site "
                  "(run tools/make-image-sizes.py, then commit them):\n  "

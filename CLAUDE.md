@@ -63,6 +63,14 @@ are recorded nowhere else.
 - **Timeline icons.** To add one, take
   `@fortawesome/fontawesome-free@6.5.2/svgs/solid/<name>.svg` and add its
   `[viewBox width, path]` to `ICONS`.
+- **Timeline thumbnails and highlights.** A closed entry shows a small copy
+  of its first `.jpg` photo (`thumbOf` in the page script), beside its title.
+  Give an entry `th:'name'` to show another of its photos, or `th:''` for
+  none. The copies are `assets/img/sizes/<name>-240.jpg`, made by
+  `tools/make-image-sizes.py` (its `timeline_thumbs` follows the same rule),
+  and `build-site.py` fails the deploy if one is missing. `hi:1` puts an
+  entry in the Highlights filter (`?category=highlights`), a view of its own:
+  it switches the categories off, and a category switches it off.
 - **Timeline categories.** The *first* entry in an entry's `cat` array sets its
   accent colour (`CATS[cats[0]]`). The filter pills are built from `CATS`. The
   filter lives in the address as `?category=life,venture`, and old `?cat=` links
@@ -164,7 +172,8 @@ desktop that figure takes its height from the photo (up to its 560px
 `max-height`), so the page grew 93px when it loaded until it got `width` and
 `height` on 11 December 2026. To check, load the page with images blocked and
 compare where the headings sit with a normal load; nothing should move.
-`timeline/index.html` has dimensions on all 117 of its images.
+`timeline/index.html` has dimensions on all 118 of its images (the thumbnail
+template included).
 
 **Collapsed timeline panels must stay `visibility:hidden`.** A `.tl-collapse`
 at `grid-template-rows:0fr` is invisible but still in the accessibility tree,

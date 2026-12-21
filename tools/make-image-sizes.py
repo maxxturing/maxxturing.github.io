@@ -7,8 +7,8 @@ assets/img/sizes/ and is named after its original plus its width:
 
     assets/img/sizes/comm-group-800.jpg   from   assets/img/comm-group.jpg
 
-The pages are the only list. This reads every srcset in them and makes any
-copy that is missing, so to give a photo smaller copies, add a srcset (and a
+The pages are the only list. This reads every srcset in them, and the
+timeline's thumbnails (see timeline_thumbs), and makes any copy that is missing, so to give a photo smaller copies, add a srcset (and a
 sizes) to its <img> and run this. --force remakes them all; --check makes
 nothing and exits 1 if any copy is missing.
 
@@ -27,6 +27,27 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = ["index.html", "timeline/index.html", "workshops/index.html", "fractional-coo/index.html"]
+THUMB_W = 240
+
+
+def timeline_thumbs(html):
+    """The photos the timeline shows small on its closed entries.
+
+    Keep in step with thumbOf() in timeline/index.html: an entry's th:'name'
+    if it has one (th:'' for none), otherwise the first .jpg its story shows.
+    Each entry is one line of the DATA array."""
+    names = []
+    for line in html.splitlines():
+        if not re.match(r"\s*\{d:'", line):
+            continue
+        th = re.search(r"\bth:'([\w.-]*)'", line)
+        first = re.search(r'<img\b[^>]*?\ssrc="/assets/img/([\w.-]+)\.jpg"', line)
+        name = th.group(1) if th else (first.group(1) if first else "")
+        if name:
+            names.append(name)
+    return names
+
+
 COPY = re.compile(r"(?:^|/)(assets/img/sizes/(?P<stem>[\w.-]+)-(?P<w>\d+)\.(?P<ext>jpg|webp))$")
 
 
@@ -40,6 +61,8 @@ def wanted():
                 m = COPY.search(url)
                 if m:
                     out[m.group(1)] = (f"assets/img/{m['stem']}.{m['ext']}", int(m["w"]))
+    for name in timeline_thumbs((ROOT / "timeline/index.html").read_text()):
+        out[f"assets/img/sizes/{name}-{THUMB_W}.jpg"] = (f"assets/img/{name}.jpg", THUMB_W)
     return out
 
 

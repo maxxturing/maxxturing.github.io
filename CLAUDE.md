@@ -68,7 +68,8 @@ are recorded nowhere else.
   Give an entry `th:'name'` to show another photo, or `th:''` for none.
   The photo need not appear in the entry: the two election entries and the
   photography one show their Instagram posts, and take their thumbnails from
-  images of those posts kept in `assets/img/`. The copies are `assets/img/sizes/<name>-240.jpg`, made by
+  images of those posts kept in `assets/img/`. Entries that show only logos
+  use a 4:3 copy of one on a light card (`tl-thumb-<name>.jpg`, 960x720). The copies are `assets/img/sizes/<name>-240.jpg`, made by
   `tools/make-image-sizes.py` (its `timeline_thumbs` follows the same rule),
   and `build-site.py` fails the deploy if one is missing. `hi:1` puts an
   entry in the Highlights filter (`?category=highlights`), a view of its own:
@@ -174,7 +175,7 @@ desktop that figure takes its height from the photo (up to its 560px
 `max-height`), so the page grew 93px when it loaded until it got `width` and
 `height` on 11 December 2026. To check, load the page with images blocked and
 compare where the headings sit with a normal load; nothing should move.
-`timeline/index.html` has dimensions on all 121 of its images (the thumbnail
+`timeline/index.html` has dimensions on all 122 of its images (the thumbnail
 template included).
 
 **Collapsed timeline panels must stay `visibility:hidden`.** A `.tl-collapse`

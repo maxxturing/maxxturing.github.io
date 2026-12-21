@@ -63,6 +63,15 @@ are recorded nowhere else.
 - **Timeline icons.** To add one, take
   `@fortawesome/fontawesome-free@6.5.2/svgs/solid/<name>.svg` and add its
   `[viewBox width, path]` to `ICONS`.
+- **Timeline clips.** An entry can hold a muted `<video>` with
+  `preload="none"`, `controls` and `data-autoplay`: its poster waits for the
+  entry to open, as the photos do, and the clip plays only while the entry is
+  open and the reader hasn't asked for reduced motion. Keep `controls`, since
+  that is the pause a looping clip needs, and give it a `th` (a still saved
+  as a .jpg), because `thumbOf` only looks at `<img>`. Turn a GIF into an MP4
+  first (`ffmpeg -i in.gif -c:v libx264 -crf 28 -pix_fmt yuv420p -movflags
+  +faststart -an`, with even dimensions): the Founder Tribe GIF went from
+  9.3 MB to 0.9.
 - **Timeline thumbnails and highlights.** A closed entry shows a small copy
   of its first `.jpg` photo (`thumbOf` in the page script), beside its title.
   Give an entry `th:'name'` to show another photo, or `th:''` for none.

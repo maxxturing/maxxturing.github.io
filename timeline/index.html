@@ -289,11 +289,10 @@
   .tl-video{margin-top:18px;position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid var(--line);}
   .tl-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
   .tl-map{margin-top:18px;position:relative;width:100%;height:300px;border-radius:12px;overflow:hidden;border:1px solid var(--line);
-    background:radial-gradient(circle at 50% 45%,var(--panel2),var(--panel));}
-  /* what shows while a map loads: Google paints a pale grey frame before its tiles,
-     so the frame stays hidden over this until loadMap shows it */
-  .tl-map::before{content:"Loading map\2026";content:"Loading map\2026" / "";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    font-family:var(--mono);font-size:11px;color:var(--muted);}
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 384 512'%3E%3Cpath fill='%23928270' d='M215.7 499.2C267 435 384 279.4 384 192C384 86 298 0 192 0S0 86 0 192c0 87.4 117 243 168.3 307.2c12.3 15.3 35.1 15.3 47.4 0zM192 128a64 64 0 1 1 0 128 64 64 0 1 1 0-128z'/%3E%3C/svg%3E") center/auto 30px no-repeat,radial-gradient(circle at 50% 45%,var(--panel2),var(--panel));}
+  /* while a map loads, the dimmed pin above shows (as the Instagram mark does for a
+     post): Google paints a pale grey frame before its tiles, so the frame stays
+     hidden over it until loadMap shows it */
   .tl-map-load{position:absolute;inset:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
     background:radial-gradient(circle at 50% 45%,var(--panel2),var(--panel));border:0;color:var(--ink2);cursor:pointer;font:inherit;}
   .tl-map-load svg{width:22px;height:22px;fill:var(--orange);margin-bottom:4px;}

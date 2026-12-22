@@ -71,8 +71,9 @@ are recorded nowhere else.
   as a .jpg), because `thumbOf` only looks at `<img>`. Turn a GIF into an MP4
   first (`ffmpeg -i in.gif -c:v libx264 -crf 28 -pix_fmt yuv420p -movflags
   +faststart -an`, with even dimensions): the Founder Tribe GIF went from
-  9.3 MB to 0.9. Add `tl-side` to a tall figure to put it on the right, with
-  the story running down its left, on screens 900px and wider.
+  9.3 MB to 0.9. A tall figure can go first in its entry with `tl-side`: on
+  screens 900px and wider it sits on the right from the top, the story
+  running down its left; narrower, it shows after the first paragraph.
 - **Timeline thumbnails and highlights.** A closed entry shows a small copy
   of its first `.jpg` photo (`thumbOf` in the page script), beside its title.
   Give an entry `th:'name'` to show another photo, or `th:''` for none.

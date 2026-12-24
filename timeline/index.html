@@ -914,6 +914,8 @@ DATA.forEach((e, i) => {
       loadPosters(card);
       playClips(card, true);
       card.querySelectorAll('.tl-map-load').forEach(loadMap);
+      // its carousels (below) wait for this before fetching any post
+      card.dispatchEvent(new Event('tl-open'));
     }
     else {
       playClips(card, false);
@@ -1164,10 +1166,15 @@ document.querySelectorAll('.tl-carousel').forEach(car => {
   const next = car.querySelector('.tl-car-next');
   const GAP = 12;
   let idx = 0;
+  prev.disabled = true; // on the first slide until the entry opens and render runs
   function render(){
+    // A closed entry's panel has no height but keeps its width, so measuring
+    // alone can't tell it is closed: without this, every carousel fetched its
+    // first posts at page load, before anyone opened its entry.
+    if (!car.closest('.tl-card.open')) return;
     const vp = viewport.clientWidth;
     const slide = slides[0].getBoundingClientRect().width;
-    if (!vp || !slide) return; // card still collapsed — nothing to measure yet
+    if (!vp || !slide) return; // nothing to measure yet
     const perView = Math.max(1, Math.round((vp + GAP) / (slide + GAP)));
     const step = slide + GAP;
     const maxIdx = Math.max(0, slides.length - perView);
@@ -1183,10 +1190,11 @@ document.querySelectorAll('.tl-carousel').forEach(car => {
   prev.addEventListener('click', ()=>{ idx = Math.max(0, idx-1); render(); });
   next.addEventListener('click', ()=>{ idx = idx+1; render(); });
   window.addEventListener('resize', render);
-  // re-measure when the card opens
+  // measure when the entry opens, however it opens (header, card click or a
+  // shared #link), and again once the panel has finished growing
   const card = car.closest('.tl-card');
-  if (card) card.addEventListener('click', ()=>setTimeout(render, 460));
-  render();
+  if (card) card.addEventListener('tl-open', ()=>{ render(); setTimeout(render, 460); });
+  render(); // an entry a #link opened before this code ran
 });
 
 const toTopBtn = document.getElementById('toTop');

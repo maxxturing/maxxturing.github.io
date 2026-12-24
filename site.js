@@ -167,7 +167,7 @@ const onMediaChange = (mq, fn) => mq.addEventListener ? mq.addEventListener('cha
   // one switch, on by default.
   // Switching it off stores "ga-consent" = "denied" (the analytics partial
   // reads it on every page), turns both off for this page and clears their
-  // cookies.
+  // cookies. Switching it back on starts them on this page too.
   const btn = document.getElementById('gaOpt');
   if (!btn) return;
   // Without <dialog> (Safari before 15.4, Firefox before 98) the button leads
@@ -211,9 +211,12 @@ const onMediaChange = (mq, fn) => mq.addEventListener ? mq.addEventListener('cha
   btn.addEventListener('click', () => { box.checked = !isOff(); dlg.showModal(); });
   dlg.addEventListener('close', () => {
     if (dlg.returnValue !== 'save') return;
-    const off = !box.checked;
+    const off = !box.checked, wasOff = isOff();
     try { off ? localStorage.setItem('ga-consent', 'denied') : localStorage.removeItem('ga-consent'); } catch (e) {}
     if (typeof gtag === 'function') gtag('consent', 'update', { analytics_storage: off ? 'denied' : 'granted' });
+    // Back on after being off: start what a page load would have (mtStart,
+    // in the analytics partial). Saving an unchanged "on" starts nothing.
+    if (!off && wasOff && typeof mtStart === 'function') mtStart();
     if (off && typeof clarity === 'function') clarity('stop');
     if (off) clearCookies();
   });

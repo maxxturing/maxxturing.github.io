@@ -63,8 +63,10 @@
 <!-- Google tag (gtag.js) — GA4 property "maxxturing.com".
      async, so it never blocks the first paint.
      Visitors can switch it off in the footer's "Cookie settings" dialog
-     (site.js), which stores "ga-consent" = "denied". Advertising storage and
-     Google signals stay off.
+     (site.js), which stores "ga-consent" = "denied". Switching it back on
+     there calls mtStart() below, which starts at once what a page load would
+     have: the visitor ID, Clarity and the visit record. Advertising storage
+     and Google signals stay off.
      Only the live site is counted: on any other host (a local preview on
      127.0.0.1 or localhost) neither Google's nor Clarity's script loads.
      gtag() stays defined there, so site.js can still call it. -->
@@ -75,18 +77,33 @@
   try { gaOff = localStorage.getItem('ga-consent') === 'denied'; } catch (e) {}
   var gaLive = location.hostname === 'maxxturing.com';
   // Visitor ID: a random string kept for a year. Not created when
-  // statistics are off.
+  // statistics are off. Saved again if switching off on this page cleared it.
   var mtVid = '', mtFresh = 0;
-  if (gaLive && !gaOff) {
-    try { mtVid = (document.cookie.match(/(?:^|; )mt_vid=([a-z0-9]{8,40})/) || [])[1] || localStorage.getItem('mt-vid') || ''; } catch (e) {}
-    if (!/^[a-z0-9]{8,40}$/.test(mtVid)) {
-      mtFresh = 1;
-      try { mtVid = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(12)), function (n) { return ('0' + n.toString(16)).slice(-2); }).join(''); } catch (e) { mtVid = ''; }
+  function mtVisitor() {
+    if (!gaLive || gaOff) return;
+    if (!mtVid) {
+      try { mtVid = (document.cookie.match(/(?:^|; )mt_vid=([a-z0-9]{8,40})/) || [])[1] || localStorage.getItem('mt-vid') || ''; } catch (e) {}
+      if (!/^[a-z0-9]{8,40}$/.test(mtVid)) {
+        mtFresh = 1;
+        try { mtVid = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(12)), function (n) { return ('0' + n.toString(16)).slice(-2); }).join(''); } catch (e) { mtVid = ''; }
+      }
     }
     if (mtVid) {
       try { document.cookie = 'mt_vid=' + mtVid + '; max-age=31536000; path=/; SameSite=Lax; Secure'; } catch (e) {}
       try { localStorage.setItem('mt-vid', mtVid); } catch (e) {}
     }
+  }
+  mtVisitor();
+  // What a page load starts when statistics are on. The Clarity and
+  // visit-record scripts below each add their own start, which loads
+  // nothing twice. site.js calls mtStart() when the visitor switches
+  // statistics back on, so they start on this page, not the next.
+  var mtStarts = [];
+  function mtStart() {
+    try { gaOff = localStorage.getItem('ga-consent') === 'denied'; } catch (e) { gaOff = false; }
+    if (gaOff || !gaLive) return;
+    mtVisitor();
+    for (var i = 0; i < mtStarts.length; i++) mtStarts[i]();
   }
   gtag('consent', 'default', {
     analytics_storage: gaOff ? 'denied' : 'granted',
@@ -110,17 +127,26 @@
      Empty ID = off. -->
 <script>
   (function () {
-    var CLARITY_ID = 'zn25fupbhp';
-    if (!CLARITY_ID || gaOff || !gaLive) return;
-    window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
-    var tz = '';
-    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-    if (tz) window.clarity('set', 'timezone', tz);
-    if (mtVid) { window.clarity('identify', mtVid); window.clarity('set', 'vid', mtVid); }
-    var s = document.createElement('script');
-    s.async = true;
-    s.src = 'https://www.clarity.ms/tag/' + CLARITY_ID;
-    document.head.appendChild(s);
+    var CLARITY_ID = 'zn25fupbhp', loaded = false;
+    function start() {
+      if (!CLARITY_ID || gaOff || !gaLive) return;
+      window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+      // Switched off and back on in this page: the script is already here,
+      // stopped by site.js, so start it again rather than load it twice.
+      if (loaded) window.clarity('start');
+      var tz = '';
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      if (tz) window.clarity('set', 'timezone', tz);
+      if (mtVid) { window.clarity('identify', mtVid); window.clarity('set', 'vid', mtVid); }
+      if (loaded) return;
+      loaded = true;
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.clarity.ms/tag/' + CLARITY_ID;
+      document.head.appendChild(s);
+    }
+    mtStarts.push(start);
+    start();
   })();
 </script>
 <!-- Site API: visit statistics, described on the privacy page. Same
@@ -137,15 +163,13 @@
         history.replaceState(history.state, '', u.pathname + u.search + u.hash);
       }
     } catch (e) {}
-    if (!API_URL || gaOff || !gaLive || !navigator.sendBeacon) return;
-    var tz = '';
-    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-    var cl = '';
-    try { cl = decodeURIComponent((document.cookie.match(/(?:^|; )_clck=([^;]+)/) || [])[1] || '').split('|')[0]; } catch (e) {}
-    // Sent once the page is idle, so it never holds up the first paint.
-    var fp = '', gpu = '', sent = false;
+    // Sent once a page, when it is idle, so it never holds up the first
+    // paint: after load, or after statistics are switched back on.
+    var tz = '', cl = '', fp = '', gpu = '', sent = false, read = false, hooked = false;
     function send(withPrint) {
       if (sent) return;
+      // not if the visitor has switched statistics off on this page since
+      try { if (localStorage.getItem('ga-consent') === 'denied') return; } catch (e) {}
       sent = true;
       if (withPrint) {
         try {
@@ -188,9 +212,19 @@
         }));
       } catch (e) {}
     }
-    if (window.requestIdleCallback) requestIdleCallback(function () { send(true); }, { timeout: 1500 });
-    else setTimeout(function () { send(true); }, 400);
-    addEventListener('pagehide', function () { send(false); });
+    function start() {
+      if (sent || !API_URL || gaOff || !gaLive || !navigator.sendBeacon) return;
+      if (!read) {
+        read = true;
+        try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+        try { cl = decodeURIComponent((document.cookie.match(/(?:^|; )_clck=([^;]+)/) || [])[1] || '').split('|')[0]; } catch (e) {}
+      }
+      if (window.requestIdleCallback) requestIdleCallback(function () { send(true); }, { timeout: 1500 });
+      else setTimeout(function () { send(true); }, 400);
+      if (!hooked) { hooked = true; addEventListener('pagehide', function () { send(false); }); }
+    }
+    mtStarts.push(start);
+    start();
   })();
 </script>
 <!-- /@partial:analytics -->

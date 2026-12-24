@@ -1099,7 +1099,9 @@ function applyFilter() {
 // ?cat= was the name until 29 November 2026; links already shared with it still
 // work, and applyFilter below rewrites the address to ?category=.
 const qs = new URLSearchParams(location.search);
-(qs.get('category') || qs.get('cat') || '').split(',').forEach(c => { if (c === 'highlights' || Object.hasOwn(CATS, c)) picked.add(c); });
+// (hasOwnProperty, not Object.hasOwn: that needs Safari 15.4, and this line runs
+// on every visit, so on an older iPhone it stopped the script and no entry showed)
+(qs.get('category') || qs.get('cat') || '').split(',').forEach(c => { if (c === 'highlights' || Object.prototype.hasOwnProperty.call(CATS, c)) picked.add(c); });
 if (picked.has('highlights') && picked.size > 1) { picked.clear(); picked.add('highlights'); }
 if (picked.size) {
   const target = hashItem();

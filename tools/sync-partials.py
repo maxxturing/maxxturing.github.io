@@ -52,7 +52,9 @@ def marked_region(name):
     )
 
 
-MARKER = re.compile(r"<!-- (?P<close>/?)@partial:(?P<name>[\w-]+) -->")
+# The name is whatever stands before " -->", as in a partial's file name
+# (contact.v2.html is the partial contact.v2), not just letters and hyphens.
+MARKER = re.compile(r"<!-- (?P<close>/?)@partial:(?P<name>\S+?) -->")
 
 
 def marker_problems(target, text, names):

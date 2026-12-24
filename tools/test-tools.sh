@@ -82,6 +82,16 @@ expect "a marker for a partial that doesn't exist fails" fail "no partial called
   python3 "$tmp/copy/tools/sync-partials.py" --check
 
 fresh
+# A partial whose name has a dot still syncs, as on main: copy contact, mark a
+# region for it, and the writing mode fills it in, after which --check passes.
+cp "$tmp/copy/_partials/contact.html" "$tmp/copy/_partials/contact.v2.html"
+edit "$tmp/copy/404.html" 't = t.replace("</body>", "<!-- @partial:contact.v2 -->\n<!-- /@partial:contact.v2 -->\n</body>", 1)'
+expect "a partial with a dot in its name syncs" 0 "synced" -- \
+  python3 "$tmp/copy/tools/sync-partials.py"
+expect "...and --check then passes" 0 "up to date" -- \
+  python3 "$tmp/copy/tools/sync-partials.py" --check
+
+fresh
 rm "$tmp/copy/404.html"
 expect "a page in TARGETS that's missing fails, naming it" fail "404.html: listed in TARGETS but missing" -- \
   python3 "$tmp/copy/tools/sync-partials.py" --check

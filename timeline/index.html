@@ -56,7 +56,10 @@
   .tl-years{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:16px 0 0;}
   .tl-years-lbl{font-family:var(--mono);font-size:11px;color:var(--muted2);margin-right:4px;}
   .tl-years button{font-family:var(--mono);font-size:11.5px;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:999px;padding:4px 9px;cursor:pointer;transition:color .2s,border-color .2s;}
-  .tl-years button:hover,.tl-years button:focus-visible{color:var(--orange);border-color:var(--orange);}
+  /* two rules, not one list: Safari before 15.4 drops a whole rule over an
+     unknown :focus-visible, and the hover would go with it */
+  .tl-years button:hover{color:var(--orange);border-color:var(--orange);}
+  .tl-years button:focus-visible{color:var(--orange);border-color:var(--orange);}
   .tl-year{scroll-margin-top:96px;}
   @media(max-width:600px){.tl-years{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent);}.tl-years::-webkit-scrollbar{display:none;}.tl-years button,.tl-years-lbl{flex:none;}}
 
@@ -302,7 +305,8 @@
   .tl-map-load svg{width:22px;height:22px;fill:var(--orange);margin-bottom:4px;}
   .tl-map-load span{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--ink);}
   .tl-map-load small{font-family:var(--mono);font-size:11px;color:var(--muted);}
-  .tl-map-load:hover span,.tl-map-load:focus-visible span{color:var(--orange);}
+  .tl-map-load:hover span{color:var(--orange);}
+  .tl-map-load:focus-visible span{color:var(--orange);}
   .tl-map iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:grayscale(.3) sepia(.25) saturate(1.2) hue-rotate(-8deg);
     opacity:0;transition:opacity .4s;}
   .tl-map iframe.tl-shown{opacity:1;}

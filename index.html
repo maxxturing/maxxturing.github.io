@@ -1169,7 +1169,10 @@
       want = null;
       if (!busy) settle();
     });
-    wide.addEventListener('change', () => { if (!wide.matches) { want = null; grow(null); unpin(); } });
+    const onWide = () => { if (!wide.matches) { want = null; grow(null); unpin(); } };
+    // Safari before 14 has only addListener on a MediaQueryList; there the
+    // other call threw and stopped the rest of this script
+    if (wide.addEventListener) wide.addEventListener('change', onWide); else wide.addListener(onWide);
   })();
 
   // The camera for bush walk snaps and kanga selfies: two focus-confirm beeps, then the shot.

@@ -33,7 +33,7 @@ echo "== verify the artifact"
 test -f "$out/CNAME" || { echo "::error::CNAME missing — custom domain would break"; exit 1; }
 test -f "$out/sitemap.xml" || { echo "::error::sitemap.xml missing"; exit 1; }
 test -f "$out/index.html" || { echo "::error::index.html missing"; exit 1; }
-for leaked in CLAUDE.md TODO.md README.md _config.yml Gemfile tools scripts _partials; do
+for leaked in CLAUDE.md TODO.md README.md _config.yml Gemfile tools scripts _partials .github; do
   if [ -e "$out/$leaked" ]; then
     echo "::error::$leaked leaked into the published site"; exit 1
   fi

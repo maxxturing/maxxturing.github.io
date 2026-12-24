@@ -1032,7 +1032,10 @@ function loadMap(btn) {
   const frame = document.createElement('iframe');
   frame.src = btn.dataset.src;
   frame.title = btn.dataset.title;
-  frame.referrerPolicy = 'no-referrer-when-downgrade';
+  // Google gets this site's origin, never the page's path or ?category= filter
+  // (the keyless embed needs no more; the old no-referrer-when-downgrade, from
+  // Google's own snippet, sent the full address)
+  frame.referrerPolicy = 'strict-origin-when-cross-origin';
   // Google fires load before its tiles are drawn (about half a second before, on a
   // fast line), so the frame shows a moment after; the eight-second fallback is for
   // a load event that never comes

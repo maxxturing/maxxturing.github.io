@@ -39,7 +39,7 @@ jobs:
 
       - name: Check and stage the site
         # tools/check-site.sh is the one list of checks: partials in sync,
-        # HTML lint on every published page, the smaller photo copies, the
+        # HTML lint on every tracked page, the smaller photo copies, the
         # build into _site, and guards on the artifact (CNAME present, no
         # source file published). checks.yml runs the same script on pull
         # requests, so a PR that passes there passes here.

@@ -14,10 +14,12 @@ echo "== partials in sync"
 python3 tools/sync-partials.py --check
 
 echo "== HTML lint"
-# Every published page: the tracked .html files, less the _partials/ sources.
+# Every tracked page: the .html files in git, less the _partials/ sources.
 # Listing them here rather than by hand means a new page is linted from its
-# first commit (the old hand-written list had to be kept in step).
-git ls-files -z -- '*.html' ':!:_partials/*' | xargs -0 npx --yes htmlhint@1.9.2
+# first commit (the old hand-written list had to be kept in step). The
+# redirect pages build-site.py generates are not tracked, so not linted.
+# -r: never run htmlhint with no files, which would lint the whole folder.
+git ls-files -z -- '*.html' ':!:_partials/*' | xargs -0 -r npx --yes htmlhint@1.9.2
 
 echo "== smaller copies of photos"
 python3 tools/make-image-sizes.py --check

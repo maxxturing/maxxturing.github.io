@@ -62,7 +62,7 @@ It runs, in order:
 
 ```bash
 python3 tools/sync-partials.py --check     # pages match _partials/
-npx htmlhint@1.9.2 <every published .html> # the tracked pages outside _partials/
+npx htmlhint@1.9.2 <every tracked .html>   # the pages outside _partials/
 python3 tools/make-image-sizes.py --check  # every srcset copy exists
 python3 tools/build-site.py --out _site    # stage the site
 ```

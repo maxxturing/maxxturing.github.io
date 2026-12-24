@@ -21,8 +21,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # build-site.py reads each file's last commit date for <lastmod>.
+          # Full history, as deploy.yml has, so the build runs exactly as it
+          # will on main (build-site.py reads each file's last commit date for
+          # <lastmod>). A shallow clone would also pass, but would test a
+          # slightly different build.
           fetch-depth: 0
+          # Nothing here pushes, so don't leave the token in .git/config.
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:

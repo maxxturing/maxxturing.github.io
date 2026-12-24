@@ -1,0 +1,16 @@
+# Keeps the GitHub Actions in .github/workflows/ up to date. The workflows pin
+# each action to a full commit SHA (with its version in a comment), so nothing
+# changes under us when an action's tag moves; Dependabot opens a PR when a
+# newer release comes out, updating the SHA and the comment together.
+# Its PRs are never merged automatically: review and merge them by hand.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # One PR a week for all of them, rather than one per action.
+    groups:
+      actions:
+        patterns:
+          - "*"

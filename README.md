@@ -49,16 +49,25 @@ only in `_site/`, so a local preview of the repo root still shows them as 404s.
 
 ## Checks
 
-`.github/workflows/deploy.yml` runs these on every push, and a failure blocks the
-deploy. Run them yourself before pushing:
+`tools/check-site.sh` runs every check, and both workflows call it:
+`.github/workflows/deploy.yml` on every push to `main` (a failure blocks the
+deploy) and `.github/workflows/checks.yml` on every pull request. Run it
+yourself before pushing:
 
 ```bash
-python3 tools/sync-partials.py --check   # pages match _partials/
-npx htmlhint@1.9.2 index.html timeline/index.html cv/index.html meet-maxx/index.html privacy/index.html workshops/index.html fractional-coo/index.html 404.html
-python3 tools/make-image-sizes.py --check  # every srcset copy exists
+bash tools/check-site.sh   # partials, HTML lint, photo copies, build, artifact guards
 ```
 
-The workflow additionally asserts that the built artifact contains `CNAME` (a
+It runs, in order:
+
+```bash
+python3 tools/sync-partials.py --check     # pages match _partials/
+npx htmlhint@1.9.2 <every tracked .html>   # the pages outside _partials/
+python3 tools/make-image-sizes.py --check  # every srcset copy exists
+python3 tools/build-site.py --out _site    # stage the site
+```
+
+It then asserts that the built artifact contains `CNAME` (a
 missing one silently drops the custom domain) and that no source file — `CLAUDE.md`,
 `_partials/`, `tools/`, `scripts/` — reached the published site, and
 `build-site.py` stops if a `srcset` names a smaller copy of a photo that isn't

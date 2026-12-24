@@ -76,7 +76,10 @@ def make(copy, original, width):
     else:
         cmd = ["ffmpeg", "-loglevel", "error", "-y", "-i", str(src),
                "-vf", f"scale={width}:-2:flags=lanczos", "-map_metadata", "-1", "-q:v", "5", str(dst)]
-    subprocess.run(cmd, check=True)
+    try:
+        subprocess.run(cmd, check=True)
+    except subprocess.CalledProcessError as e:
+        sys.exit(f"{cmd[0]} failed (exit {e.returncode}) making {copy} from {original}")
 
 
 def main():

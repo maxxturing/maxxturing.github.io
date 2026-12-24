@@ -105,10 +105,16 @@ def write_redirects(out, published, base):
 
 
 def tracked_files():
-    out = subprocess.run(
-        ["git", "-C", str(ROOT), "ls-files", "-z"],
-        capture_output=True, text=True, check=True,
-    ).stdout
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(ROOT), "ls-files", "-z"],
+            capture_output=True, text=True, check=True,
+        ).stdout
+    except FileNotFoundError:
+        sys.exit("git not found: build-site.py publishes what `git ls-files` lists, so it needs git")
+    except subprocess.CalledProcessError as e:
+        sys.exit(f"`git ls-files` failed in {ROOT}: {e.stderr.strip() or 'exit ' + str(e.returncode)}\n"
+                 "build-site.py publishes only committed files, so it must run inside a git checkout")
     return [p for p in out.split("\0") if p]
 
 
@@ -169,6 +175,10 @@ ASSET_REF = re.compile(r'(?P<attr>(?:href|src)=")(?P<path>/?(?:%s))"'
 
 
 def version_assets(out, published):
+    missing = [n for n in VERSIONED if not (ROOT / n).is_file()]
+    if missing:
+        sys.exit(f"{', '.join(missing)} missing at the repo root: every page links it, "
+                 "and build-site.py versions it (VERSIONED)")
     tags = {n: hashlib.sha256((ROOT / n).read_bytes()).hexdigest()[:10]
             for n in VERSIONED}
     count = 0
@@ -237,7 +247,11 @@ def main():
     for rel in published:
         dst = out / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(ROOT / rel, dst)
+        try:
+            shutil.copy2(ROOT / rel, dst)
+        except FileNotFoundError:
+            sys.exit(f"{rel} is tracked by git but missing from the working tree "
+                     "(deleted without `git rm`, or not checked out)")
 
     # GitHub Pages drops the custom domain unless CNAME is in the artifact.
     if not (out / "CNAME").exists():

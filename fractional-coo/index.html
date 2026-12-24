@@ -140,7 +140,7 @@
     } catch (e) {}
     // Sent once a page, when it is idle, so it never holds up the first
     // paint: after load, or after statistics are switched back on.
-    var tz = '', cl = '', fp = '', gpu = '', sent = false, read = false, hooked = false;
+    var tz = '', cl = '', fp = '', gpu = '', sent = false, hooked = false;
     function send(withPrint) {
       if (sent) return;
       // not if the visitor has switched statistics off on this page since
@@ -189,11 +189,10 @@
     }
     function start() {
       if (sent || !API_URL || gaOff || !gaLive || !navigator.sendBeacon) return;
-      if (!read) {
-        read = true;
-        try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-        try { cl = decodeURIComponent((document.cookie.match(/(?:^|; )_clck=([^;]+)/) || [])[1] || '').split('|')[0]; } catch (e) {}
-      }
+      // read on every start, not once: after an opt-out and back on, the
+      // Clarity ID from page load has been deleted and must not be sent
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      try { cl = decodeURIComponent((document.cookie.match(/(?:^|; )_clck=([^;]+)/) || [])[1] || '').split('|')[0]; } catch (e) {}
       if (window.requestIdleCallback) requestIdleCallback(function () { send(true); }, { timeout: 1500 });
       else setTimeout(function () { send(true); }, 400);
       if (!hooked) { hooked = true; addEventListener('pagehide', function () { send(false); }); }

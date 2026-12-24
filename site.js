@@ -208,7 +208,9 @@ const onMediaChange = (mq, fn) => mq.addEventListener ? mq.addEventListener('cha
     '</form>';
   document.body.appendChild(dlg);
   const box = dlg.querySelector('#cookieGa');
-  btn.addEventListener('click', () => { box.checked = !isOff(); dlg.showModal(); });
+  // returnValue keeps the last close's value, and the spec leaves it there when
+  // Escape closes the dialog: clear it, so backing out never counts as Save
+  btn.addEventListener('click', () => { box.checked = !isOff(); dlg.returnValue = ''; dlg.showModal(); });
   dlg.addEventListener('close', () => {
     if (dlg.returnValue !== 'save') return;
     const off = !box.checked, wasOff = isOff();
@@ -216,7 +218,12 @@ const onMediaChange = (mq, fn) => mq.addEventListener ? mq.addEventListener('cha
     if (typeof gtag === 'function') gtag('consent', 'update', { analytics_storage: off ? 'denied' : 'granted' });
     // Back on after being off: start what a page load would have (mtStart,
     // in the analytics partial). Saving an unchanged "on" starts nothing.
-    if (!off && wasOff && typeof mtStart === 'function') mtStart();
+    // Switching off deleted the stored visitor ID, so drop the copy in memory
+    // too, or this page would save the old ID again; a new one is made.
+    if (!off && wasOff && typeof mtStart === 'function') {
+      if (typeof mtVid === 'string') mtVid = '';
+      mtStart();
+    }
     if (off && typeof clarity === 'function') clarity('stop');
     if (off) clearCookies();
   });

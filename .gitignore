@@ -8,3 +8,7 @@ node_modules/
 # neither of these is in NOPUBLISH — commit one and it ships.
 .vscode/
 __pycache__/
+
+# Screenshots a helper script once saved with an undefined path (file://undefined/);
+# never meant to be published.
+/undefined-*.png

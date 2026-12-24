@@ -37,34 +37,13 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Check _partials are in sync
-        # index.html and the other pages carry generated copies of the shared
-        # blocks. If someone edited a page instead of the partial, fail here
-        # rather than shipping four pages that disagree with each other.
-        run: python3 tools/sync-partials.py --check
-
-      - name: Lint HTML
-        run: >-
-          npx --yes htmlhint@1.9.2
-          index.html timeline/index.html cv/index.html meet-maxx/index.html
-          privacy/index.html workshops/index.html fractional-coo/index.html 404.html
-
-      - name: Stage site
-        run: python3 tools/build-site.py --out _site
-
-      - name: Verify the artifact
-        # Cheap guards against the two ways this deploy could quietly go wrong:
-        # losing the custom domain, or publishing a source file.
-        run: |
-          test -f _site/CNAME || { echo "::error::CNAME missing — custom domain would break"; exit 1; }
-          test -f _site/sitemap.xml || { echo "::error::sitemap.xml missing"; exit 1; }
-          test -f _site/index.html || { echo "::error::index.html missing"; exit 1; }
-          for leaked in CLAUDE.md TODO.md README.md _config.yml Gemfile tools scripts _partials; do
-            if [ -e "_site/$leaked" ]; then
-              echo "::error::$leaked leaked into the published site"; exit 1
-            fi
-          done
-          echo "artifact OK — $(find _site -type f | wc -l | tr -d ' ') files"
+      - name: Check and stage the site
+        # tools/check-site.sh is the one list of checks: partials in sync,
+        # HTML lint on every published page, the smaller photo copies, the
+        # build into _site, and guards on the artifact (CNAME present, no
+        # source file published). checks.yml runs the same script on pull
+        # requests, so a PR that passes there passes here.
+        run: bash tools/check-site.sh _site
 
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

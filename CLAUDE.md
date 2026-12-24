@@ -11,8 +11,10 @@ blog's addresses (its `REDIRECTS` list), and `.github/workflows/deploy.yml`
 runs it on every push to `main`. Almost everything lives in `index.html` (markup +
 inline JS) and `site.css`. See `README.md` for local preview setup.
 
-Two checks block a deploy: `tools/sync-partials.py --check` (pages must match
-`_partials/`) and htmlhint against `.htmlhintrc`. Run both before pushing.
+`bash tools/check-site.sh` runs every check that blocks a deploy (partials in
+sync, htmlhint on every published page, the smaller photo copies, the build and
+the artifact guards). `deploy.yml` runs it on pushes to `main` and `checks.yml`
+on pull requests. Run it before pushing.
 
 The timeline (`/timeline/`) is the exception: `timeline/index.html` is
 self-contained, with its own inline `<style>` block and its own inline JS. The

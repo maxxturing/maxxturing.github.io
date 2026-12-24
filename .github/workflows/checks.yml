@@ -1,0 +1,32 @@
+name: Check pull request
+
+# Runs the deploy's checks on every pull request, without deploying anything,
+# so a broken page or a stale partial shows on the PR instead of failing the
+# deploy after merge. Same script as deploy.yml: tools/check-site.sh.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push to the same PR makes the older run pointless.
+concurrency:
+  group: checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # build-site.py reads each file's last commit date for <lastmod>.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Check and stage the site
+        run: bash tools/check-site.sh _site

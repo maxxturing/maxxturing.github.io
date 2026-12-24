@@ -754,7 +754,8 @@
   const closeOthers = except => closers.forEach((close, f) => { if (f !== except) close(); });
   // an explicit close: shut the tile and tell the grid (gal:close) to fold it
   const dismiss = fig => {
-    closers.get(fig)?.();
+    const close = closers.get(fig);
+    if (close) close();
     fig.dispatchEvent(new CustomEvent('gal:close', { bubbles: true }));
   };
   const isOpen = f => /\b(vid-on|shot-on|deal-on|macro-on|rev-growing)\b/.test(f.className);
@@ -1129,7 +1130,8 @@
 
     // grow t anchored on the pointer if it is over t, else on t's middle
     const growAt = t => {
-      const under = inside && document.elementFromPoint(px, py)?.closest('.gal > .duo') === t;
+      const hit = inside && document.elementFromPoint(px, py);
+      const under = !!hit && hit.closest('.gal > .duo') === t;
       const r = t.getBoundingClientRect();
       grow(t, under ? px : r.left + r.width / 2, under ? py : r.top + r.height / 2, !under);
     };
@@ -1180,7 +1182,7 @@
     const rehover = () => {
       if (!wide.matches || Number.isNaN(lastX)) return;
       const at = document.elementFromPoint(lastX, lastY);
-      const t = at?.closest('.gal > .duo') || null;
+      const t = (at && at.closest('.gal > .duo')) || null;
       if (t === hovered || (!t && gal.contains(at))) return;
       const ev = type => new PointerEvent(type, { pointerType: 'mouse', clientX: lastX, clientY: lastY });
       if (hovered) hovered.dispatchEvent(ev('pointerleave'));
@@ -1362,11 +1364,11 @@
     x.type = 'button';
     x.className = 'gal-x';
     x.textContent = '×';
-    x.setAttribute('aria-label', 'Close' + (badge?.dataset.subject ? ` — ${badge.dataset.subject}` : ''));
+    x.setAttribute('aria-label', 'Close' + (badge && badge.dataset.subject ? ` — ${badge.dataset.subject}` : ''));
     x.addEventListener('click', e => {
       e.stopPropagation();
       dismiss(fig);
-      if (e.detail === 0) badge?.focus({ preventScroll: true });
+      if (e.detail === 0 && badge) badge.focus({ preventScroll: true });
     });
     fig.insertBefore(x, badge);
     const wait = document.createElement('span');

@@ -361,7 +361,7 @@ document.querySelectorAll('.this-year').forEach(el => { el.textContent = new Dat
       el.addEventListener('pointerleave', () => { if (hold.delete(el)) start(); });
       el.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) { hold.add('focus'); stop(); } });
       el.addEventListener('focusout', e => {
-        if (stage.contains(e.relatedTarget) || strip?.contains(e.relatedTarget)) return;
+        if (stage.contains(e.relatedTarget) || (strip && strip.contains(e.relatedTarget))) return;
         if (hold.delete('focus')) start();
       });
     });

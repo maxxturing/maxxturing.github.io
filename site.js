@@ -17,6 +17,12 @@
 // and stopped everything below it in this file (the form, the slideshows).
 const onMediaChange = (mq, fn) => mq.addEventListener ? mq.addEventListener('change', fn) : mq.addListener(fn);
 
+// :focus-visible arrived in Safari 15.4; before that, matches() throws on it,
+// so the handlers that ask failed every time they ran. Safari does not focus a
+// link or button on click, so there any focus that does arrive came from the
+// keyboard, and counts.
+const focusVisible = el => { try { return el.matches(':focus-visible'); } catch (e) { return true; } };
+
 (function () {
   // mobile menu — a disclosure. Routing every change through setMenu() keeps
   // aria-expanded from drifting out of step with the class, which is what it did
@@ -270,7 +276,7 @@ const onMediaChange = (mq, fn) => mq.addEventListener ? mq.addEventListener('cha
     }, 50);
   };
   logo.addEventListener('pointerenter', decode);
-  logo.addEventListener('focus', () => { if (logo.matches(':focus-visible')) decode(); });
+  logo.addEventListener('focus', () => { if (focusVisible(logo)) decode(); });
 })();
 
 (function () {
@@ -417,7 +423,7 @@ document.querySelectorAll('.this-year').forEach(el => { el.textContent = new Dat
       if (!el) return;
       el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { hold.add(el); stop(); } });
       el.addEventListener('pointerleave', () => { if (hold.delete(el)) start(); });
-      el.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) { hold.add('focus'); stop(); } });
+      el.addEventListener('focusin', e => { if (focusVisible(e.target)) { hold.add('focus'); stop(); } });
       el.addEventListener('focusout', e => {
         if (stage.contains(e.relatedTarget) || (strip && strip.contains(e.relatedTarget))) return;
         if (hold.delete('focus')) start();

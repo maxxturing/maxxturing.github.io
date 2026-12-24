@@ -12,6 +12,11 @@
  * form, and adding this file to them has to stay harmless.
  */
 
+// MediaQueryList gained addEventListener in Safari 14; Safari 13 has only
+// addListener, and a call to the missing method there threw at the top level
+// and stopped everything below it in this file (the form, the slideshows).
+const onMediaChange = (mq, fn) => mq.addEventListener ? mq.addEventListener('change', fn) : mq.addListener(fn);
+
 (function () {
   // mobile menu — a disclosure. Routing every change through setMenu() keeps
   // aria-expanded from drifting out of step with the class, which is what it did
@@ -35,7 +40,7 @@
   });
   // .burger is inside the 880px media query but .mobile-menu.open is not, so
   // widening past it would strand an open menu on screen with nothing to close it.
-  window.matchMedia('(min-width:881px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
+  onMediaChange(window.matchMedia('(min-width:881px)'), (e) => { if (e.matches) setMenu(false); });
 })();
 
 (function () {
@@ -43,6 +48,16 @@
   const contactForm = document.getElementById('contactForm');
   if (!contactForm) return;
   let sending = false;
+  // After a send the button reads "Sent ✓" until a new message is started: the
+  // first keystroke in the form puts its own label back.
+  const sendBtn = contactForm.querySelector('button[type=submit]');
+  const LABEL = sendBtn ? sendBtn.textContent : 'Send message';
+  let sent = false;
+  contactForm.addEventListener('input', () => {
+    if (!sent || sending) return;
+    sent = false;
+    sendBtn.textContent = LABEL;
+  });
   contactForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     // One message at a time: a second click, or Enter in a field, while one is
@@ -105,6 +120,7 @@
 
     // aria-disabled, not disabled, which would take keyboard focus off the button
     sending = true;
+    sent = false;
     btn.setAttribute('aria-disabled', 'true');
     note.hidden = true;   // clears the error from an earlier try
     btn.textContent = 'Sending…';
@@ -129,14 +145,15 @@
         showNote(SENT, true);
         form.querySelectorAll('input,textarea').forEach(i => { if (i.type !== 'hidden' && i.type !== 'checkbox') i.value = ''; });
         btn.textContent = 'Sent \u2713';
+        sent = true;
         flyPlane();
       } else {
         showNote(FAILED, false);
-        btn.textContent = 'Send message';
+        btn.textContent = LABEL;
       }
     } catch (err) {
       showNote(FAILED, false);
-      btn.textContent = 'Send message';
+      btn.textContent = LABEL;
     } finally {
       sending = false;
       btn.removeAttribute('aria-disabled');
@@ -152,7 +169,15 @@
   // reads it on every page), turns both off for this page and clears their
   // cookies.
   const btn = document.getElementById('gaOpt');
-  if (!btn || typeof HTMLDialogElement !== 'function') return;
+  if (!btn) return;
+  // Without <dialog> (Safari before 15.4, Firefox before 98) the button leads
+  // to the privacy notice instead of doing nothing: it says what is collected
+  // and how to object. On the notice itself there is nowhere further to go.
+  if (typeof HTMLDialogElement !== 'function' || !('showModal' in HTMLDialogElement.prototype)) {
+    btn.removeAttribute('aria-haspopup');
+    if (location.pathname !== '/privacy/') btn.addEventListener('click', () => { location.href = '/privacy/'; });
+    return;
+  }
   const isOff = () => { try { return localStorage.getItem('ga-consent') === 'denied'; } catch (e) { return false; } };
   const clearCookies = () => {
     const host = location.hostname.split('.');
@@ -297,6 +322,16 @@ document.querySelectorAll('.this-year').forEach(el => { el.textContent = new Dat
     const cap = document.getElementById(capId);
     const hold = new Set();
     let i = 0, timer = 0, tidy = 0;
+    // the load/error pair a thumbnail click is waiting on. Only one at a time:
+    // any later show() drops it, and when it fires both halves come off, so
+    // clicks on a photo that is still loading no longer pile listeners up
+    let waiting = null;
+    const unwait = () => {
+      if (!waiting) return;
+      waiting.im.removeEventListener('load', waiting.go);
+      waiting.im.removeEventListener('error', waiting.go);
+      waiting = null;
+    };
     const after = () => (i+1) % imgs.length;
     // display a photo at opacity 0, laid out at once so that it fades in
     function prime(k){
@@ -309,6 +344,7 @@ document.querySelectorAll('.this-year').forEach(el => { el.textContent = new Dat
     // a thumbnail waits for its photo, so the old one stays up meanwhile; the
     // timer doesn't, so an offscreen stage turns without downloading anything
     function show(n, wait){
+      unwait();
       i = n;
       thumbs.forEach((t,k)=>{
         t.classList.toggle('on', k===n);
@@ -326,7 +362,12 @@ document.querySelectorAll('.this-year').forEach(el => { el.textContent = new Dat
         tidy = setTimeout(() => imgs.forEach((x,k) => x.classList.toggle('ld', k === i || (!!timer && k === after()))), 900);
       };
       if (!wait || (im.complete && im.naturalWidth)) swap();
-      else ['load','error'].forEach(ev => im.addEventListener(ev, swap, {once:true}));
+      else {
+        const go = () => { unwait(); swap(); };
+        waiting = { im, go };
+        im.addEventListener('load', go);
+        im.addEventListener('error', go);
+      }
     }
     function next(){ show(after()); }
     function stop(){ clearInterval(timer); timer = 0; }
@@ -361,11 +402,11 @@ document.querySelectorAll('.this-year').forEach(el => { el.textContent = new Dat
       el.addEventListener('pointerleave', () => { if (hold.delete(el)) start(); });
       el.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) { hold.add('focus'); stop(); } });
       el.addEventListener('focusout', e => {
-        if (stage.contains(e.relatedTarget) || strip?.contains(e.relatedTarget)) return;
+        if (stage.contains(e.relatedTarget) || (strip && strip.contains(e.relatedTarget))) return;
         if (hold.delete('focus')) start();
       });
     });
-    rotateCalm.addEventListener('change', start);
+    onMediaChange(rotateCalm, start);
     start();
   }
   initRotator('spStage','spThumbs','spCap');

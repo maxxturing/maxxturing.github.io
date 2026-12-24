@@ -190,7 +190,14 @@
     try { off ? localStorage.setItem('ga-consent', 'denied') : localStorage.removeItem('ga-consent'); } catch (e) {}
     if (typeof gtag === 'function') gtag('consent', 'update', { analytics_storage: off ? 'denied' : 'granted' });
     if (off && typeof clarity === 'function') clarity('stop');
-    if (off) clearCookies();
+    if (off) {
+      clearCookies();
+      // and stop this page sending its visitor ID with a contact message: the
+      // analytics partial set mtVid at load, and a failed send may have left
+      // the ref field in the form already
+      if (typeof mtVid === 'string') mtVid = '';
+      document.querySelectorAll('form input[name="ref"]').forEach(r => r.remove());
+    }
   });
   // a click on the backdrop closes without saving
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close('cancel'); });

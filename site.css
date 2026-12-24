@@ -779,6 +779,9 @@ button.gal-badge{appearance:none;-webkit-appearance:none;margin:0;cursor:pointer
 .form input,.form textarea{background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--ink);
   font-family:var(--sans);font-size:15px;padding:13px 15px;transition:border-color .2s;}
 .form input:focus,.form textarea:focus{outline:none;border-color:var(--orange);}
+/* the same ring as every other control, so the fields aren't the one stop on
+   the page marked only by a 1px border colour */
+.form input:focus-visible,.form textarea:focus-visible{outline:2px solid var(--orange);outline-offset:3px;}
 .form textarea{min-height:120px;resize:vertical;}
 /* Submit result. Left blank and [hidden] in the markup so that writing to it is
    a real content change — a role="status" region that is merely revealed, with
@@ -840,6 +843,10 @@ button.gal-badge{appearance:none;-webkit-appearance:none;margin:0;cursor:pointer
 /* ---------- analytics notice and opt-out (contact partial, site.js) ---------- */
 .ga-note{color:var(--muted2);}
 .ga-opt{background:none;border:0;padding:0;font:inherit;color:var(--orange);cursor:pointer;text-decoration:underline;text-underline-offset:3px;}
+/* Taller to tap (24px and up on phones) without moving anything: on the link,
+   an inline box, vertical padding doesn't change the line; on the button,
+   which lays out like an inline-block, the negative margin cancels it. */
+.ga-opt{padding:4px 0;margin:-4px 0;}
 .cookie-dlg{max-width:440px;width:calc(100% - 32px);padding:26px 24px 22px;border-radius:16px;border:1px solid var(--line2);
   background:var(--panel2);color:var(--ink2);box-shadow:0 30px 60px -20px rgba(0,0,0,.9);}
 .cookie-dlg::backdrop{background:rgba(10,8,6,.6);}

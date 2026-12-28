@@ -186,6 +186,8 @@
       } catch (e) {}
     }
     function onSubmit(e) { if (e.target && e.target.id === 'contactForm') act('contact form: pressed Send'); }
+    // For the page's own scripts: a message confirmed as sent, a call booked.
+    window.mtAct = act;
     // A timeline entry or a home page panel opening, whatever opened it.
     var watch = window.MutationObserver && new MutationObserver(function (ms) {
       ms.forEach(function (m) {
@@ -301,7 +303,7 @@
 
   <h2>Visit statistics</h2>
   <p>Google Analytics counts visits: which pages are viewed, roughly where from, and on what kind of device. Microsoft Clarity records how pages are used (clicks, scrolling and mouse movement), with anything typed into forms hidden. When someone sends a message or books a call, both services note it, so I can see what led them to get in touch. Neither is used for advertising. Clarity keeps recordings for 30 days, or up to 9 months if I save one. Google Analytics keeps data for 14 months.</p>
-  <p>Like most websites, this site also keeps standard visit logs: pages viewed (how long, how far down and which links were clicked), IP address and approximate location, browser and device characteristics, and a cookie and device identifier that recognise a returning browser. They are hosted with Cloudflare and kept for 12 months, and IP addresses may be looked up in public network registries and with an IP lookup service. Visits may be associated with you if you arrive through a personal link or contact me.</p>
+  <p>Like most websites, this site also keeps standard visit logs: pages viewed (how long, how far down and which links were clicked), whether a message was sent or a call booked, IP address and approximate location, browser and device characteristics, and a cookie and device identifier that recognise a returning browser. They are hosted with Cloudflare and kept for 12 months, and IP addresses may be looked up in public network registries and with an IP lookup service. Visits may be associated with you if you arrive through a personal link or contact me.</p>
   <p>These statistics are on by default. I collect them to understand how the site is used and to improve it. UK law allows statistics of this kind without asking first, as long as there is a clear explanation and a simple, free way to object (paragraph 5 of Schedule A1 to the Privacy and Electronic Communications Regulations 2003, added by section 112 of the Data (Use and Access) Act 2025).</p>
   <p>To object, switch them off in <button type="button" class="ga-opt" id="gaOpt" aria-haspopup="dialog">Cookie settings</button>, also at the bottom of every page. Clarity and the visit logs then stop completely. Google Analytics still loads, but in its “consent denied” mode, which uses no cookies.</p>
 

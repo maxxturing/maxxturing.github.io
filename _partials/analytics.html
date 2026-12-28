@@ -148,6 +148,8 @@
       } catch (e) {}
     }
     function onSubmit(e) { if (e.target && e.target.id === 'contactForm') act('contact form: pressed Send'); }
+    // For the page's own scripts: a message confirmed as sent, a call booked.
+    window.mtAct = act;
     // A timeline entry or a home page panel opening, whatever opened it.
     var watch = window.MutationObserver && new MutationObserver(function (ms) {
       ms.forEach(function (m) {

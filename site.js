@@ -148,6 +148,7 @@ const focusVisible = el => { try { return el.matches(':focus-visible'); } catch 
         // Clarity so the recordings of people who got in touch are easy to find.
         if (typeof gtag === 'function') gtag('event', 'contact_form_sent');
         if (typeof clarity === 'function') clarity('event', 'contact_form_sent');
+        if (typeof window.mtAct === 'function') window.mtAct('contact form: sent');
         showNote(SENT, true);
         form.querySelectorAll('input,textarea').forEach(i => { if (i.type !== 'hidden' && i.type !== 'checkbox') i.value = ''; });
         btn.textContent = 'Sent \u2713';

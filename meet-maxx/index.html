@@ -176,6 +176,8 @@
       } catch (e) {}
     }
     function onSubmit(e) { if (e.target && e.target.id === 'contactForm') act('contact form: pressed Send'); }
+    // For the page's own scripts: a message confirmed as sent, a call booked.
+    window.mtAct = act;
     // A timeline entry or a home page panel opening, whatever opened it.
     var watch = window.MutationObserver && new MutationObserver(function (ms) {
       ms.forEach(function (m) {
@@ -284,11 +286,13 @@
   // Calendly tells the page what happens in its frame, but only when the frame
   // says it is embedded: that is what embed_domain and embed_type above do, as
   // Calendly's own widget.js would add them. A finished booking is counted in
-  // GA, where call_booked is a key event, and tagged in Clarity.
+  // GA, where call_booked is a key event, tagged in Clarity, and noted in the
+  // site's own visit statistics.
   window.addEventListener('message', function (e) {
     if (e.origin !== 'https://calendly.com' || !e.data || e.data.event !== 'calendly.event_scheduled') return;
-    gtag('event', 'call_booked');
+    if (typeof gtag === 'function') gtag('event', 'call_booked');
     if (typeof clarity === 'function') clarity('event', 'call_booked');
+    if (typeof window.mtAct === 'function') window.mtAct('booked a call');
   });
 </script>
 </body>

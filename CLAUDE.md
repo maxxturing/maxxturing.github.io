@@ -13,9 +13,10 @@ which Safari otherwise keeps only 7 days). There is no site generator:
 stages redirect pages for the old blog's addresses (its `REDIRECTS` list).
 On every push to `main` Vercel runs `tools/vercel-build.sh` (`vercel.json`),
 which fetches the git history Vercel's shallow clone lacks and then runs
-`tools/check-site.sh`, so a failed check stops the deploy.
-`.github/workflows/deploy.yml` still publishes the same build to GitHub Pages,
-which no longer serves the domain. `middleware.js` (with `package.json` for its
+`tools/check-site.sh`, so a failed check stops the deploy. The GitHub Pages
+deploy (`.github/workflows/deploy.yml`) was removed the same day; Pages is
+still switched on in the repo's settings, serving nothing new, only so that old
+`maxxturing.github.io` links keep forwarding to `maxxturing.com`. `middleware.js` (with `package.json` for its
 one dependency) runs on Vercel and renews the `mt_vid` cookie on every page;
 the page script in `_partials/analytics.html` must therefore write that cookie
 only when it is missing, or Safari's 7-day limit comes back. Vercel's files
@@ -24,7 +25,7 @@ inline JS) and `site.css`. See `README.md` for local preview setup.
 
 `bash tools/check-site.sh` runs every check that blocks a deploy (partials in
 sync, htmlhint on every tracked page, the smaller photo copies, the build and
-the artifact guards). `deploy.yml` runs it on pushes to `main` and `checks.yml`
+the artifact guards). Vercel runs it on pushes to `main` and `checks.yml`
 on pull requests. Run it before pushing.
 
 The timeline (`/timeline/`) is the exception: `timeline/index.html` is
@@ -163,7 +164,9 @@ source file reaches the artifact; extend it alongside `NOPUBLISH`.
 
 **`CNAME` must be inside the published artifact** or GitHub Pages drops the
 custom domain. `tools/check-site.sh` and `build-site.py` both assert this. Do
-not remove either.
+not remove either: GitHub Pages no longer serves the site, but keeping them
+means going back to it only needs `deploy.yml` restored from git history and
+the DNS records changed back.
 
 **Shared JavaScript lives in `/site.js` — don't put it back in the pages.**
 The mobile-menu and contact-form handlers were once copy-pasted into both
@@ -227,12 +230,11 @@ if you touch the breakpoint, keep them in agreement.
 `_config.yml` were deleted. Preview with `python3 -m http.server`. If you see
 instructions mentioning `bundle exec`, they are stale.
 
-**Deploy time is wildly variable — budget minutes, not seconds.** Three
-consecutive deploys took **135**, **168** and **258** seconds. This file used
-to claim 40–50; treat that as a best case nobody should plan around. So do not
-conclude a push failed because the new file 404s a minute later: confirm that
-`git rev-parse origin/main` carries the commit, then keep polling for four or
-five minutes before suspecting the workflow. Verify against the live URL
+**Confirm a deploy before you call it done or failed.** Deploys run on
+Vercel, not in GitHub Actions: `vercel ls maxxturing-site --scope
+maxx-turings-projects` shows each commit's deployment and whether it is
+READY or ERROR, and `vercel inspect <url> --logs` shows the build's checks.
+(The GitHub Pages deploys this replaced took two to four minutes.) Verify against the live URL
 rather than assuming, and pass `--retry 2` and `--retry-all-errors` to `curl`
 in any health poll — a single transient failure is not an outage, and curl
 already prints `000` on failure, so a `|| echo 000` fallback doubles it into

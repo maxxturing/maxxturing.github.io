@@ -2,8 +2,9 @@
 
 Personal site for Maxx Turing — hand-written static HTML, hosted on Vercel
 (project `maxxturing-site`) at `maxxturing.com` since 28 December 2026. It was on
-GitHub Pages before, which `deploy.yml` still publishes to (the `CNAME` file is
-for that copy).
+GitHub Pages before; Pages stays switched on in the repo settings, publishing
+nothing new, so old `maxxturing.github.io` links still forward to the domain
+(the `CNAME` file is what tells GitHub where to forward them).
 
 There is no site generator. Every page is plain HTML with no front matter and no
 template language; `tools/build-site.py` just copies the publishable files,
@@ -52,9 +53,9 @@ only in `_site/`, so a local preview of the repo root still shows them as 404s.
 
 ## Checks
 
-`tools/check-site.sh` runs every check, and both workflows call it:
-`.github/workflows/deploy.yml` on every push to `main` (a failure blocks the
-deploy) and `.github/workflows/checks.yml` on every pull request. Run it
+`tools/check-site.sh` runs every check. Vercel runs it on every push to `main`
+through `tools/vercel-build.sh` (a failure blocks the deploy), and
+`.github/workflows/checks.yml` runs it on every pull request. Run it
 yourself before pushing:
 
 ```bash

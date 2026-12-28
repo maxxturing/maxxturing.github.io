@@ -2,7 +2,7 @@ name: Check pull request
 
 # Runs the deploy's checks on every pull request, without deploying anything,
 # so a broken page or a stale partial shows on the PR instead of failing the
-# deploy after merge. Same script as deploy.yml: tools/check-site.sh.
+# deploy after merge. Same script as Vercel's build: tools/check-site.sh.
 
 on:
   pull_request:
@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Full history, as deploy.yml has, so the build runs exactly as it
+          # Full history, as Vercel's build fetches, so the build runs exactly as it
           # will on main (build-site.py reads each file's last commit date for
           # <lastmod>). A shallow clone would also pass, but would test a
           # slightly different build.

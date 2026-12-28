@@ -164,10 +164,70 @@
         history.replaceState(history.state, '', u.pathname + u.search + u.hash);
       }
     } catch (e) {}
+    // Where a tagged link was put (utm_source / utm_medium / utm_campaign).
+    // They stay in the address, where Google Analytics reads them too.
+    var src = '';
+    try {
+      var q = new URL(location.href).searchParams;
+      src = ['utm_source', 'utm_medium', 'utm_campaign'].map(function (k) { return (q.get(k) || '').replace(/[^\w .\-]/g, '').slice(0, 25); }).filter(Boolean).join(' / ');
+    } catch (e) {}
+    // This page view's own random ID, so the message sent on leaving finds its row.
+    var pv = '';
+    try { pv = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(8)), function (n) { return ('0' + n.toString(16)).slice(-2); }).join(''); } catch (e) {}
+    // How the page is used: seconds on screen (time in another tab doesn't
+    // count), the furthest point scrolled to, and what was clicked or opened:
+    // links off the page, email, files, sections. Nothing typed is read.
+    var shown = 0, since = 0, deepPx = 0, acts = [], lastEnd = '', on = false, ticking = false;
+    function secsNow() { return Math.min(21600, Math.round((shown + (since ? Date.now() - since : 0)) / 1000)); }
+    // The lowest point seen, in pixels; turned into a share of the page's
+    // full height only when sending, since the page grows as it loads.
+    function depth() { var b = (window.scrollY || 0) + innerHeight; if (b > deepPx) deepPx = b; }
+    function deep() { depth(); var h = document.documentElement.scrollHeight || 0; return h ? Math.min(100, Math.round(deepPx / h * 100)) : 100; }
+    function onScroll() { if (ticking) return; ticking = true; requestAnimationFrame(function () { ticking = false; depth(); }); }
+    function act(a) { a = String(a || '').replace(/\s+/g, ' ').trim().slice(0, 80); if (a && acts.length < 20 && acts[acts.length - 1] !== a) acts.push(a); }
+    function onClick(e) {
+      var a = e.target && e.target.closest && e.target.closest('a[href]');
+      if (!a) return;
+      var h = a.getAttribute('href') || '';
+      if (/^mailto:/i.test(h)) return act('email');
+      if (/^tel:/i.test(h)) return act('phone');
+      try {
+        var u = new URL(a.href, location.href);
+        if (u.host !== location.host) return act(u.host.replace(/^www\./, '') + u.pathname.replace(/\/$/, ''));
+        if (u.pathname === location.pathname && u.hash) return u.hash === '#top' ? undefined : act(u.hash);
+        // a file, such as the CV's PDF; other pages are logged when they load
+        if (/\.[a-z0-9]{2,4}$/i.test(u.pathname) && !/\.html?$/i.test(u.pathname)) act(u.pathname);
+      } catch (e) {}
+    }
+    function onSubmit(e) { if (e.target && e.target.id === 'contactForm') act('contact form: pressed Send'); }
+    // A timeline entry or a home page panel opening, whatever opened it.
+    var watch = window.MutationObserver && new MutationObserver(function (ms) {
+      ms.forEach(function (m) {
+        var b = m.target;
+        if (b.id === 'burger' || m.oldValue === 'true' || b.getAttribute('aria-expanded') !== 'true') return;
+        act('opened ' + (b.querySelector('.tl-title, b') || b).textContent);
+      });
+    });
+    function clarityId() { try { return decodeURIComponent((document.cookie.match(/(?:^|; )_clck=([^;]+)/) || [])[1] || '').split('|')[0]; } catch (e) { return ''; } }
+    function beacon(o) { try { navigator.sendBeacon(API_URL, JSON.stringify(o)); } catch (e) {} }
+    // Hidden or left: send how it went so far. Sent again if the page comes
+    // back and more happens; the log keeps the highest figures.
+    function leave() {
+      if (since) { shown += Date.now() - since; since = 0; }
+      if (!on) return;
+      try { if (localStorage.getItem('ga-consent') === 'denied') return; } catch (e) {}
+      if (!sent) { send(false, true); return; }
+      var d = deep(), sig = secsNow() + '|' + d + '|' + acts.length;
+      if (sig === lastEnd || !pv) return;
+      lastEnd = sig;
+      beacon({ end: 1, vid: mtVid, pv: pv, secs: secsNow(), scroll: d, acts: acts, clarity: clarityId() });
+    }
+    function onVis() { if (document.visibilityState === 'hidden') leave(); else if (!since) since = Date.now(); }
     // Sent once a page, when it is idle, so it never holds up the first
-    // paint: after load, or after statistics are switched back on.
-    var tz = '', cl = '', fp = '', gpu = '', sent = false, hooked = false;
-    function send(withPrint) {
+    // paint: after load, or after statistics are switched back on. If the
+    // page is left before then, it carries how the page was used as well.
+    var tz = '', fp = '', gpu = '', sent = false, hooked = false;
+    function send(withPrint, leaving) {
       if (sent) return;
       // not if the visitor has switched statistics off on this page since
       try { if (localStorage.getItem('ga-consent') === 'denied') return; } catch (e) {}
@@ -204,24 +264,35 @@
           fp = ('0000000' + (h2 >>> 0).toString(16)).slice(-8) + ('0000000' + (h1 >>> 0).toString(16)).slice(-8);
         } catch (e) {}
       }
-      try {
-        navigator.sendBeacon(API_URL, JSON.stringify({
-          vid: mtVid, fresh: mtFresh, path: location.pathname, ref: document.referrer,
-          tz: tz, lang: navigator.language || '',
-          screen: screen.width + 'x' + screen.height, win: innerWidth + 'x' + innerHeight,
-          dpr: window.devicePixelRatio || 1, auto: navigator.webdriver ? 1 : 0, clarity: cl, tag: tag, fp: fp, gpu: gpu
-        }));
-      } catch (e) {}
+      // Clarity's ID is read now, not at page load: Clarity sets it once its
+      // script has run, and after an opt-out and back on the old one is gone.
+      var o = {
+        vid: mtVid, fresh: mtFresh, path: location.pathname, ref: document.referrer.slice(0, 300),
+        tz: tz, lang: navigator.language || '',
+        screen: screen.width + 'x' + screen.height, win: innerWidth + 'x' + innerHeight,
+        dpr: window.devicePixelRatio || 1, auto: navigator.webdriver ? 1 : 0, clarity: clarityId(), tag: tag, fp: fp, gpu: gpu,
+        pv: pv, src: src
+      };
+      if (leaving) { o.secs = secsNow(); o.scroll = deep(); o.acts = acts; lastEnd = o.secs + '|' + o.scroll + '|' + acts.length; }
+      beacon(o);
     }
     function start() {
       if (sent || !API_URL || gaOff || !gaLive || !navigator.sendBeacon) return;
-      // read on every start, not once: after an opt-out and back on, the
-      // Clarity ID from page load has been deleted and must not be sent
       try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-      try { cl = decodeURIComponent((document.cookie.match(/(?:^|; )_clck=([^;]+)/) || [])[1] || '').split('|')[0]; } catch (e) {}
+      on = true;
+      if (document.visibilityState === 'visible' && !since) since = Date.now();
       if (window.requestIdleCallback) requestIdleCallback(function () { send(true); }, { timeout: 1500 });
       else setTimeout(function () { send(true); }, 400);
-      if (!hooked) { hooked = true; addEventListener('pagehide', function () { send(false); }); }
+      if (!hooked) {
+        hooked = true;
+        addEventListener('pagehide', leave);
+        addEventListener('pageshow', function (e) { if (e.persisted && document.visibilityState === 'visible' && !since) since = Date.now(); });
+        document.addEventListener('visibilitychange', onVis);
+        addEventListener('scroll', onScroll, { passive: true });
+        document.addEventListener('click', onClick, true);
+        document.addEventListener('submit', onSubmit, true);
+        if (watch) watch.observe(document.documentElement, { attributes: true, attributeFilter: ['aria-expanded'], attributeOldValue: true, subtree: true });
+      }
     }
     mtStarts.push(start);
     start();

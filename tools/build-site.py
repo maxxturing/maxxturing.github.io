@@ -42,6 +42,10 @@ NOPUBLISH = re.compile(
         | _config\.yml$
         | \.htmlhintrc$
         | \.gitignore$
+        | vercel\.json$      # Vercel's settings, the build step
+        | middleware\.js$    # and the cookie middleware run on Vercel's
+        | package\.json$     # servers; package*.json only list its one
+        | package-lock\.json$  # dependency
     )""",
     re.VERBOSE,
 )

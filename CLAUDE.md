@@ -4,11 +4,22 @@ Guidance for Claude Code when working in this repo.
 
 ## Project
 
-Personal site for Maxx Turing — hand-written static HTML on GitHub Pages, custom
-domain `maxxturing.com`. There is no site generator: `tools/build-site.py` copies
-the publishable files, writes `sitemap.xml` and stages redirect pages for the old
-blog's addresses (its `REDIRECTS` list), and `.github/workflows/deploy.yml`
-runs it on every push to `main`. Almost everything lives in `index.html` (markup +
+Personal site for Maxx Turing — hand-written static HTML, custom domain
+`maxxturing.com`, hosted on Vercel since 28 December 2026 (project
+`maxxturing-site` in Maxx's own Hobby team `maxx-turings-projects`; it moved
+from GitHub Pages so the site's own server can set the visitor ID cookie,
+which Safari otherwise keeps only 7 days). There is no site generator:
+`tools/build-site.py` copies the publishable files, writes `sitemap.xml` and
+stages redirect pages for the old blog's addresses (its `REDIRECTS` list).
+On every push to `main` Vercel runs `tools/vercel-build.sh` (`vercel.json`),
+which fetches the git history Vercel's shallow clone lacks and then runs
+`tools/check-site.sh`, so a failed check stops the deploy.
+`.github/workflows/deploy.yml` still publishes the same build to GitHub Pages,
+which no longer serves the domain. `middleware.js` (with `package.json` for its
+one dependency) runs on Vercel and renews the `mt_vid` cookie on every page;
+the page script in `_partials/analytics.html` must therefore write that cookie
+only when it is missing, or Safari's 7-day limit comes back. Vercel's files
+are in `NOPUBLISH`. Almost everything lives in `index.html` (markup +
 inline JS) and `site.css`. See `README.md` for local preview setup.
 
 `bash tools/check-site.sh` runs every check that blocks a deploy (partials in

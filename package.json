@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Only for Vercel: middleware.js needs @vercel/functions. The site itself has no build dependencies.",
+  "dependencies": {
+    "@vercel/functions": "^4.0.8"
+  }
+}

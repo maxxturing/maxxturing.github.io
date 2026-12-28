@@ -12,3 +12,5 @@ __pycache__/
 # Screenshots a helper script once saved with an undefined path (file://undefined/);
 # never meant to be published.
 /undefined-*.png
+.vercel
+.env*

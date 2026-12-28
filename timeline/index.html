@@ -462,20 +462,30 @@
   try { gaOff = localStorage.getItem('ga-consent') === 'denied'; } catch (e) {}
   var gaLive = location.hostname === 'maxxturing.com';
   // Visitor ID: a random string kept for 400 days, the longest Chrome
-  // allows (Safari keeps it 7). Not created when
-  // statistics are off. Saved again if switching off on this page cleared it.
+  // allows. Not created when statistics are off. Saved again if switching
+  // off on this page cleared it. The site's server (middleware.js on Vercel)
+  // renews the cookie on every page, so this writes it only when it is
+  // missing, then asks the server to set it too: Safari keeps a cookie that
+  // page script writes for 7 days at most, and writing it on every page would
+  // replace the server's 400-day one with that.
   var mtVid = '', mtFresh = 0;
   function mtVisitor() {
     if (!gaLive || gaOff) return;
+    var had = '';
+    try { had = (document.cookie.match(/(?:^|; )mt_vid=([a-z0-9]{8,40})/) || [])[1] || ''; } catch (e) {}
     if (!mtVid) {
-      try { mtVid = (document.cookie.match(/(?:^|; )mt_vid=([a-z0-9]{8,40})/) || [])[1] || localStorage.getItem('mt-vid') || ''; } catch (e) {}
+      mtVid = had;
+      try { if (!mtVid) mtVid = localStorage.getItem('mt-vid') || ''; } catch (e) {}
       if (!/^[a-z0-9]{8,40}$/.test(mtVid)) {
         mtFresh = 1;
         try { mtVid = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(12)), function (n) { return ('0' + n.toString(16)).slice(-2); }).join(''); } catch (e) { mtVid = ''; }
       }
     }
     if (mtVid) {
-      try { document.cookie = 'mt_vid=' + mtVid + '; max-age=34560000; path=/; SameSite=Lax; Secure'; } catch (e) {}
+      if (had !== mtVid) {
+        try { document.cookie = 'mt_vid=' + mtVid + '; max-age=34560000; path=/; SameSite=Lax; Secure'; } catch (e) {}
+        try { fetch('/_vid/', { method: 'POST', credentials: 'same-origin', keepalive: true }).catch(function () {}); } catch (e) {}
+      }
       try { localStorage.setItem('mt-vid', mtVid); } catch (e) {}
     }
   }

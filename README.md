@@ -1,12 +1,15 @@
 # maxxturing.github.io
 
-Personal site for Maxx Turing — hand-written static HTML, hosted on GitHub Pages
-(custom domain `maxxturing.com` via the `CNAME` file).
+Personal site for Maxx Turing — hand-written static HTML, hosted on Vercel
+(project `maxxturing-site`) at `maxxturing.com` since 28 December 2026. It was on
+GitHub Pages before, which `deploy.yml` still publishes to (the `CNAME` file is
+for that copy).
 
 There is no site generator. Every page is plain HTML with no front matter and no
 template language; `tools/build-site.py` just copies the publishable files,
-writes `sitemap.xml` and adds redirect pages for the old blog's addresses. `.github/workflows/deploy.yml` runs it on every push to
-`main` and deploys the result.
+writes `sitemap.xml` and adds redirect pages for the old blog's addresses. On every push to `main`, Vercel runs it through
+`tools/vercel-build.sh` (see `vercel.json`) and deploys the result; `middleware.js` renews the visitor ID cookie from the
+server.
 
 ## Pages
 

@@ -61,20 +61,23 @@ SITEMAP_SKIP = {"meet-maxx/index.html", "404.html"}
 # December 2026, when every one of them was a 404. The posts are gone (they are
 # not in this repo's history), so each address is staged as a tiny page that
 # sends the visitor straight on, the way jekyll-redirect-from did. Google treats
-# an instant meta refresh as a permanent redirect. A key is the served path:
-# "blog/x" is written as blog/x.html, which Pages serves at /blog/x; a key
-# ending in "/" is written as its index.html, and Pages sends the slashless
-# form there. These pages exist only in the staged site, never in the sitemap.
+# an instant meta refresh as a permanent redirect. A key is the served path,
+# ending in "/", and is written as that folder's index.html. It must be a
+# folder: Vercel (trailingSlash in vercel.json) sends /blog/x to /blog/x/, so
+# a blog/x.html would never be reached. Until 29 December 2026 the posts were
+# written that way, which GitHub Pages served at /blog/x, and the move to
+# Vercel left them 404. These pages exist only in the staged site, never in
+# the sitemap.
 REDIRECTS = {
     "blog/": "/",
-    "blog/welcome-to-the-blog": "/",
-    "blog/how-to-pick-your-founding-team": "/",
-    "blog/how-to-make-a-quick-landing-page": "/",
-    "blog/how-to-edit-your-github-hosted-jekyll-blog": "/",
-    "blog/team-activities": "/",
-    "blog/the-purchase-funnel": "/",
-    "blog/financial-modelling": "/",
-    "blog/what-is-SQL": "/",
+    "blog/welcome-to-the-blog/": "/",
+    "blog/how-to-pick-your-founding-team/": "/",
+    "blog/how-to-make-a-quick-landing-page/": "/",
+    "blog/how-to-edit-your-github-hosted-jekyll-blog/": "/",
+    "blog/team-activities/": "/",
+    "blog/the-purchase-funnel/": "/",
+    "blog/financial-modelling/": "/",
+    "blog/what-is-SQL/": "/",
     "labs-of-the-future/": "/",
 }
 
@@ -98,7 +101,9 @@ REDIRECT_PAGE = """<!DOCTYPE html>
 
 def write_redirects(out, published, base):
     for old, new in REDIRECTS.items():
-        rel = old + "index.html" if old.endswith("/") else old + ".html"
+        if not old.endswith("/"):
+            sys.exit(f"redirect {old!r} must end in / (see REDIRECTS)")
+        rel = old + "index.html"
         # A redirect must never replace a real page.
         if rel in published:
             sys.exit(f"redirect {old!r} would overwrite the published {rel}")
